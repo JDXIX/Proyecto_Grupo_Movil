@@ -221,7 +221,7 @@ class _PantallaEscanerSimuladoState extends State<PantallaEscanerSimulado> {
 
               // Botones de escaneo - Casos inválidos
               Text(
-                '✗ Escaneos Inválidos (Validación)',
+                'Códigos no válidos',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               SizedBox(height: 12),
@@ -246,7 +246,7 @@ class _PantallaEscanerSimuladoState extends State<PantallaEscanerSimulado> {
 
               // Botones de escaneo - Intentos de ataque
               Text(
-                '🔒 Intentos de Ataque (Bloqueados)',
+                'Códigos bloqueados',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               SizedBox(height: 12),
@@ -277,33 +277,6 @@ class _PantallaEscanerSimuladoState extends State<PantallaEscanerSimulado> {
                 ),
               ),
               SizedBox(height: 20),
-
-              // Información de seguridad
-              Card(
-                color: Color(0xFFaa3bff).withOpacity(0.1),
-                child: Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Protecciones Implementadas:',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        '• Lista blanca: Solo se aceptan [A-Z0-9-]{3,20}\n'
-                        '• Sanitización: trim() y toUpperCase()\n'
-                        '• Rechazo de caracteres peligrosos\n'
-                        '• Validación aplicada antes de procesar',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),

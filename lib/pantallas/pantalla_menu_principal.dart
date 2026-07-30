@@ -6,7 +6,6 @@ import '../widgets/boton_principal.dart';
 import 'pantalla_login.dart';
 import 'pantalla_buscar_bien.dart';
 import 'pantalla_escaner_simulado.dart';
-import 'pantalla_evidencias_seguridad.dart';
 
 class PantallaMenuPrincipal extends StatefulWidget {
   const PantallaMenuPrincipal({Key? key}) : super(key: key);
@@ -81,11 +80,11 @@ class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
                 SizedBox(height: 12),
                 GridView.count(
                   crossAxisCount: 3,
-                  childAspectRatio: 1.2,
+                  childAspectRatio: 1,
                   shrinkWrap: true,
                   physics: NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
+                  mainAxisSpacing: 8,
+                  crossAxisSpacing: 8,
                   children: [
                     _construirTarjetaEstadistica(
                       context,
@@ -112,30 +111,6 @@ class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
                 ),
                 SizedBox(height: 24),
 
-                // Información del prototipo
-                Card(
-                  color: Color(0xFFaa3bff).withOpacity(0.1),
-                  child: Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Icon(
-                          Icons.info_outline,
-                          color: TemaAplicacion.accentoMorado,
-                        ),
-                        SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            'Prototipo móvil con validación segura de entradas, datos sintéticos y control de revisión duplicada.',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                SizedBox(height: 24),
-
                 // Botones de acción
                 Text('Opciones', style: Theme.of(context).textTheme.titleLarge),
                 SizedBox(height: 12),
@@ -154,17 +129,6 @@ class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => PantallaEscanerSimulado(),
-                      ),
-                    );
-                  },
-                ),
-                SizedBox(height: 12),
-                BotonPrincipal(
-                  etiqueta: '🔐 Evidencias de Seguridad',
-                  alPresionar: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PantallaEvidenciasSeguridad(),
                       ),
                     );
                   },

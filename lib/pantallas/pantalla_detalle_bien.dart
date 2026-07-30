@@ -230,32 +230,6 @@ class _PantallaDetalleBienState extends State<PantallaDetalleBien> {
                 ),
 
               SizedBox(height: 20),
-
-              // Información académica
-              Card(
-                color: Color(0xFFaa3bff).withOpacity(0.1),
-                child: Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Seguridad Implementada:',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        '• Fallo seguro: Un bien revisado no puede registrarse nuevamente.\n'
-                        '• Control de duplicados: La lógica está centralizada en el servicio.\n'
-                        '• Mensajes controlados: No se expone información interna del sistema.',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),

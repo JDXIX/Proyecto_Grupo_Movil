@@ -179,33 +179,6 @@ class _PantallaLoginState extends State<PantallaLogin> {
                     estaDeshabilitado: _cargando,
                   ),
                   SizedBox(height: 24),
-
-                  // Información de credenciales de prueba
-                  Card(
-                    color: TemaAplicacion.fondoCodigo,
-                    child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Credenciales de Prueba:',
-                            style: Theme.of(context).textTheme.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.bold),
-                          ),
-                          SizedBox(height: 8),
-                          Text(
-                            'Usuario: jordy',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                          Text(
-                            'Contraseña: Movil2026',
-                            style: Theme.of(context).textTheme.bodySmall,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                 ],
               ),
             ),

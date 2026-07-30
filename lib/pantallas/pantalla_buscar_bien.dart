@@ -171,57 +171,6 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
                 esBotonSecundario: true,
               ),
               SizedBox(height: 32),
-
-              // Ejemplos de códigos válidos e inválidos
-              Text('Ejemplos', style: Theme.of(context).textTheme.titleMedium),
-              SizedBox(height: 12),
-              Card(
-                color: Colors.green.withOpacity(0.05),
-                child: Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Válidos:',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        'BIE-001, LAP-100, MON-200, IMP-300',
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              SizedBox(height: 12),
-              Card(
-                color: TemaAplicacion.rojo.withOpacity(0.05),
-                child: Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Rechazados (Validación por lista blanca):',
-                        style: TextStyle(
-                          fontWeight: FontWeight.bold,
-                          fontSize: 12,
-                        ),
-                      ),
-                      SizedBox(height: 4),
-                      Text(
-                        "' OR '1'='1 (SQL Injection)\nalert('xss') (XSS)\n###@@@ (caracteres inválidos)",
-                        style: TextStyle(fontSize: 12),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
             ],
           ),
         ),
