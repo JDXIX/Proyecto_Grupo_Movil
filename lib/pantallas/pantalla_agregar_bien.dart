@@ -85,7 +85,7 @@ class _PantallaAgregarBienState extends State<PantallaAgregarBien> {
             ListTile(
               leading: const Icon(Icons.photo_library),
               title: const Text('Galería'),
-              onPressed: () {
+              onTap: () {
                 Navigator.of(ctx).pop();
                 _seleccionarImagen(ImageSource.gallery);
               },
@@ -93,7 +93,7 @@ class _PantallaAgregarBienState extends State<PantallaAgregarBien> {
             ListTile(
               leading: const Icon(Icons.camera_alt),
               title: const Text('Cámara'),
-              onPressed: () {
+              onTap: () {
                 Navigator.of(ctx).pop();
                 _seleccionarImagen(ImageSource.camera);
               },

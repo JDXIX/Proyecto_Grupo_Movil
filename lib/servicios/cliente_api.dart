@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import '../modelos/resultado_api.dart';
 import '../configuracion/configuracion_api.dart';
 import 'almacenamiento_sesion.dart';
@@ -157,14 +158,9 @@ class ClienteApi {
         await http.MultipartFile.fromPath(
           nombreCampo,
           rutaArchivo,
-          contentType:
-              http.MultipartFile.fromPath(
-                    nombreCampo,
-                    rutaArchivo,
-                  ).then((_) => null)
-                  is Future
-              ? null
-              : null,
+          contentType: partes.length == 2
+              ? MediaType(partes[0], partes[1])
+              : MediaType('application', 'octet-stream'),
         ),
       );
 

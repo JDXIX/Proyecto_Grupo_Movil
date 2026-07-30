@@ -4,21 +4,23 @@ class CampoSeguro extends StatefulWidget {
   final String etiqueta;
   final String? textoAyuda;
   final bool esContrasena;
+  final bool estaDeshabilitado;
   final TextEditingController? controlador;
   final Function(String)? alCambiar;
   final String? Function(String?)? validador;
   final TextInputType tipoEntrada;
 
   const CampoSeguro({
-    Key? key,
+    super.key,
     required this.etiqueta,
     this.textoAyuda,
     this.esContrasena = false,
+    this.estaDeshabilitado = false,
     this.controlador,
     this.alCambiar,
     this.validador,
     this.tipoEntrada = TextInputType.text,
-  }) : super(key: key);
+  });
 
   @override
   State<CampoSeguro> createState() => _CampoSeguroState();
@@ -39,6 +41,7 @@ class _CampoSeguroState extends State<CampoSeguro> {
       controller: widget.controlador,
       onChanged: widget.alCambiar,
       validator: widget.validador,
+      enabled: !widget.estaDeshabilitado,
       obscureText: widget.esContrasena && !_mostrarContrasena,
       keyboardType: widget.tipoEntrada,
       decoration: InputDecoration(

@@ -77,46 +77,8 @@ class _VisorImagenBienState extends State<VisorImagenBien> {
     }
 
     try {
-      // Como el endpoint requiere Auth, hacemos un GET normal que devuelva bytes.
-      // Modificamos la ruta para extraer la parte relativa.
-      String rutaRelativa = ruta;
-      if (ruta.startsWith('http')) {
-        final uri = Uri.parse(ruta);
-        rutaRelativa = uri.path;
-      } else {
-        // Si es UUID, el endpoint es /api/imagenes/UUID
-        final uuidRegex = RegExp(
-          r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-        );
-        if (uuidRegex.hasMatch(ruta)) {
-          rutaRelativa = '/api/imagenes/$ruta';
-        } else {
-          rutaRelativa = ruta.startsWith('/') ? ruta : '/$ruta';
-        }
-      }
-
-      final resultado = await widget.clienteApi.get<Uint8List>(
-        rutaRelativa,
-        parser: (data) {
-          // El parser del ClienteApi espera decodificar JSON.
-          // Pero aquí get devuelve bytes crudos.
-          // Para no romper la interfaz genérica de ClienteApi,
-          // podemos comprobar si implementamos la respuesta de bytes.
-          // Espera, ¿cómo maneja ClienteApi el parser y la decodificación?
-          // En cliente_api.dart:
-          // final decoded = jsonDecode(body);
-          // final datos = parser(decoded);
-          // Eso significa que clienteApi.get espera que el cuerpo sea JSON!
-          // Si el cuerpo es una imagen binaria (JPG/PNG), jsonDecode fallará con FormatException.
-          // Para evitar esto, podemos hacer una petición directa usando http con el token,
-          // o extender el ClienteApi. Pero no podemos usar ClienteApi si asume JSON.
-          // Hagamos una llamada HTTP directa con el token aquí, para manejar bytes!
-          return Uint8List(0);
-        },
-      );
-
-      // Para cargar la imagen binaria correctamente sin fallar por JSON:
-      // Vamos a cargarla directamente con un cliente http local.
+      // Para cargar la imagen binaria correctamente sin fallar por JSON,
+      // la cargamos directamente con un cliente http local.
       _cargarBytesDirecto(url);
     } catch (e) {
       setState(() {

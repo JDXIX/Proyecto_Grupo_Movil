@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../servicios/servicio_autenticacion_api.dart';
-import '../servicios/servicio_elementos_api.dart';
 import '../servicios/servicio_revisiones_api.dart';
 import '../servicios/servicio_usuarios_api.dart';
 import '../tema/tema_aplicacion.dart';
@@ -20,34 +19,9 @@ class PantallaMenuPrincipal extends StatefulWidget {
 }
 
 class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
-  int _totalElementosCatalogo = 0;
-  bool _cargandoTotal = false;
-
   @override
   void initState() {
     super.initState();
-    _cargarTotalElementos();
-  }
-
-  Future<void> _cargarTotalElementos() async {
-    setState(() {
-      _cargandoTotal = true;
-    });
-
-    final elementosApi = Provider.of<ServicioElementosApi>(
-      context,
-      listen: false,
-    );
-    final resultado = await elementosApi.obtenerElementos();
-
-    if (mounted) {
-      setState(() {
-        _cargandoTotal = false;
-        if (resultado.exito) {
-          _totalElementosCatalogo = resultado.datos?.length ?? 0;
-        }
-      });
-    }
   }
 
   void _cerrarSesion() async {
@@ -210,15 +184,11 @@ class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
                       ? '📝 Continuar Auditoría'
                       : '🚀 Iniciar Auditoría',
                   alPresionar: () {
-                    Navigator.of(context)
-                        .push(
-                          MaterialPageRoute(
-                            builder: (_) => const PantallaRevision(),
-                          ),
-                        )
-                        .then((_) {
-                          _cargarTotalElementos();
-                        });
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const PantallaRevision(),
+                      ),
+                    );
                   },
                 ),
                 const SizedBox(height: 12),
@@ -228,17 +198,11 @@ class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
                   BotonPrincipal(
                     etiqueta: '➕ Agregar Bien (Admin)',
                     alPresionar: () {
-                      Navigator.of(context)
-                          .push(
-                            MaterialPageRoute(
-                              builder: (_) => const PantallaAgregarBien(),
-                            ),
-                          )
-                          .then((actualizado) {
-                            if (actualizado == true) {
-                              _cargarTotalElementos();
-                            }
-                          });
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const PantallaAgregarBien(),
+                        ),
+                      );
                     },
                   ),
                   const SizedBox(height: 12),

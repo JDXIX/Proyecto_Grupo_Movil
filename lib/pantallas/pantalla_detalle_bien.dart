@@ -55,8 +55,7 @@ class _PantallaDetalleBienState extends State<PantallaDetalleBien> {
             children: [
               // Visor de Imagen
               VisorImagenBien(
-                rutaImagen:
-                    widget.elemento.RutaImagen ?? widget.elemento.rutaImagen,
+                rutaImagen: widget.elemento.rutaImagen,
                 clienteApi: clienteApi,
                 alto: 220,
               ),

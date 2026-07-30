@@ -54,7 +54,7 @@ class _PantallaEscanerState extends State<PantallaEscaner> {
     } catch (_) {}
 
     // Enviar código de vuelta al callback de la pantalla que lo llamó
-    final resultado = await widget.alDetectarCodigo(codigoSanitizado);
+    await widget.alDetectarCodigo(codigoSanitizado);
 
     if (!mounted) return;
 
@@ -160,7 +160,7 @@ class _PantallaEscanerState extends State<PantallaEscaner> {
                 }
               }
             },
-            errorBuilder: (context, error, child) {
+            errorBuilder: (context, error) {
               return Center(
                 child: Container(
                   padding: const EdgeInsets.all(20),

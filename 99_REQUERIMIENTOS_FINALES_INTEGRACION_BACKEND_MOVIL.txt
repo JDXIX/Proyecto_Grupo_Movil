@@ -1,0 +1,2743 @@
+================================================================================
+99_REQUERIMIENTOS_FINALES_INTEGRACION_BACKEND_MOVIL.txt
+================================================================================
+
+PROYECTO:
+Sistema de Inventario y Auditoría de Bienes
+
+MÓDULO:
+Aplicación móvil Flutter
+
+RESPONSABILIDAD DEL GRUPO:
+ÚNICAMENTE EL MÓDULO MÓVIL
+
+ESTADO DEL DOCUMENTO:
+FUENTE ACTIVA Y CONSOLIDADA DE REQUERIMIENTOS
+
+VERSIÓN:
+1.0
+
+FECHA DE CONSOLIDACIÓN:
+29 de julio de 2026
+
+================================================================================
+0. PROPÓSITO DEL DOCUMENTO
+================================================================================
+
+Este documento consolida de forma completa los requerimientos funcionales,
+técnicos, de seguridad, integración, interfaz, pruebas y aceptación de la
+aplicación móvil Flutter del Sistema de Inventario y Auditoría de Bienes.
+
+Su objetivo es eliminar contradicciones con documentos anteriores que
+describían un prototipo con datos sintéticos, autenticación simulada, escáner
+simulado y una futura API.
+
+La versión final del módulo móvil debe:
+
+1. Ejecutarse en Android mediante Flutter.
+2. Conectarse al backend real desarrollado por el otro grupo.
+3. Consumir exactamente los endpoints y contratos implementados en el
+   repositorio actual.
+4. Autenticarse mediante JWT.
+5. Consultar bienes reales.
+6. Diferenciar claramente el modo de consulta del modo de revisión.
+7. Escanear códigos reales mediante la cámara.
+8. Registrar bienes dentro de una revisión activa.
+9. Detectar y manejar duplicados.
+10. Mostrar total, revisados y pendientes.
+11. Finalizar revisiones.
+12. Mostrar imágenes de los bienes.
+13. Permitir que el perfil administrador agregue bienes con imagen.
+14. Mantener validación, sanitización y manejo seguro de errores.
+15. No conectarse directamente a la base de datos.
+16. No implementar ni modificar el backend, salvo que otro grupo decida
+    voluntariamente realizar cambios.
+
+Este documento reemplaza como fuente activa a todos los documentos anteriores
+de requerimientos del prototipo móvil.
+
+================================================================================
+1. FUENTES OFICIALES Y ORDEN DE PRECEDENCIA
+================================================================================
+
+Las únicas fuentes activas del proyecto móvil son:
+
+FUENTE 1 — PRIORIDAD TÉCNICA MÁXIMA
+Repositorio actual del backend, rama master:
+
+https://github.com/franciscodavidtoro/SistemaInventarioAuditoria
+
+FUENTE 2 — PRIORIDAD FUNCIONAL
+Actualizacion_Requerimientos.txt
+
+Este archivo contiene la actualización verbal del ingeniero acerca de:
+
+- Dos modos separados: consulta y revisión.
+- Uso exclusivo del código del bien.
+- Equivalencia entre código del bien y valor del código de barras.
+- Campos que deben mostrarse.
+- Uso obligatorio o prioritario de imagen.
+- Escaneo real mediante cámara.
+- Validación de entradas.
+- Diferenciación de roles.
+- Opción “Agregar bien” para administrador.
+- Logo de la ESPE únicamente en el login.
+
+FUENTE 3 — PRIORIDAD DE IMPLEMENTACIÓN MÓVIL
+Este documento:
+
+99_REQUERIMIENTOS_FINALES_INTEGRACION_BACKEND_MOVIL.txt
+
+REGLA DE PRECEDENCIA
+
+Cuando exista una contradicción:
+
+1. Prevalece el código realmente implementado en la rama master del backend.
+2. Después prevalece la actualización funcional del ingeniero.
+3. Después prevalece este documento como guía del módulo móvil.
+4. El README del repositorio se usa como referencia, pero no puede reemplazar
+   el comportamiento del código implementado.
+5. Los documentos antiguos del prototipo no deben utilizarse para tomar
+   decisiones actuales.
+
+DOCUMENTOS HISTÓRICOS QUE DEJAN DE SER FUENTE ACTIVA
+
+- Results.txt
+- 00_INDICE_REQUERIMIENTOS_MODULO_MOVIL(1).txt
+- 01_REQUERIMIENTOS_FUNCIONALES_MOVIL(1).txt
+- 02_REQUERIMIENTOS_NO_FUNCIONALES_Y_SEGURIDAD_MOVIL(1).txt
+- 03_REQUERIMIENTOS_TECNICOS_ARQUITECTURA_DISTRIBUIDA_MOVIL(1).txt
+- 04_HISTORIAS_DE_USUARIO_Y_CRITERIOS_ACEPTACION_MOVIL(1).txt
+- 05_ENTREGABLES_ALCANCE_Y_FUERA_DE_ALCANCE_MOVIL(1).txt
+- 06_PLAN_PRUEBAS_Y_DEFENSA_MOVIL(1).txt
+- 99_REQUERIMIENTOS_COMPLETOS_MODULO_MOVIL(1).txt
+
+================================================================================
+2. DEFINICIÓN DEL ALCANCE
+================================================================================
+
+2.1. ALCANCE DEL GRUPO MÓVIL
+
+El grupo móvil debe implementar:
+
+- Aplicación Android en Flutter.
+- Registro de usuario contra la API.
+- Inicio de sesión contra la API.
+- Gestión local segura del JWT.
+- Menú diferenciado por rol.
+- Consulta de bienes por código.
+- Visualización de información del bien.
+- Visualización de propietario o responsable.
+- Visualización de imagen.
+- Creación o recuperación de una revisión activa.
+- Búsqueda manual durante revisión.
+- Escaneo real mediante cámara durante revisión.
+- Registro del bien en la revisión.
+- Prevención visual de dobles envíos.
+- Manejo de duplicados devueltos por el backend.
+- Total de bienes.
+- Cantidad revisada.
+- Cantidad pendiente.
+- Finalización de revisión.
+- Alta de bienes desde el perfil administrador.
+- Captura o selección de imagen.
+- Carga multipart de imagen.
+- Validación y sanitización de entradas.
+- Manejo de errores HTTP y de conectividad.
+- Cierre de sesión.
+- Pruebas funcionales en emulador o dispositivo Android.
+
+2.2. FUERA DEL ALCANCE DEL GRUPO MÓVIL
+
+No corresponde al grupo móvil:
+
+- Crear o modificar tablas de base de datos.
+- Crear migraciones de Entity Framework.
+- Administrar SQL Server.
+- Implementar procedimientos almacenados.
+- Corregir internamente el backend.
+- Publicar el backend en IIS.
+- Configurar infraestructura del servidor.
+- Administrar secretos del backend.
+- Implementar el módulo web.
+- Administrar usuarios mediante CRUD móvil.
+- Importar bienes mediante Excel.
+- Exportar bienes a Excel.
+- Implementar balanceo de carga.
+- Implementar monitoreo del servidor.
+- Cambiar reglas internas de autorización del backend.
+- Cambiar el contrato de endpoints existentes.
+- Conectarse directamente a la base de datos.
+- Ejecutar SQL desde Flutter.
+
+FRASE DE ALCANCE
+
+“El módulo móvil es un cliente de la API REST. La aplicación captura,
+valida y presenta información; el backend conserva la autoridad final sobre
+autenticación, autorización, persistencia, revisiones y duplicados”.
+
+================================================================================
+3. ARQUITECTURA DISTRIBUIDA FINAL
+================================================================================
+
+La arquitectura final será:
+
+Aplicación Android Flutter
+    ↓
+Capa de presentación
+    ↓
+Gestión de estado
+    ↓
+Validadores y sanitizadores
+    ↓
+Servicios de aplicación
+    ↓
+Cliente HTTP con JWT
+    ↓
+API REST ASP.NET Core
+    ↓
+Entity Framework Core
+    ↓
+Base de datos InMemory en Development
+o
+SQL Server fuera de Development
+    ↓
+Almacenamiento de imágenes en el servidor
+
+REGLAS ARQUITECTÓNICAS
+
+- Flutter nunca debe conocer credenciales de SQL Server.
+- Flutter nunca debe ejecutar consultas SQL.
+- Flutter nunca debe confiar únicamente en su propia validación.
+- Toda llamada protegida debe incluir el JWT.
+- La API es la autoridad para:
+  - credenciales;
+  - roles;
+  - existencia del bien;
+  - propiedad de revisiones;
+  - duplicados;
+  - estado de revisión;
+  - persistencia;
+  - creación de elementos;
+  - carga de imágenes.
+- La interfaz no debe contener lógica de red duplicada en cada pantalla.
+- Las pantallas deben consumir servicios.
+- Los servicios deben usar un cliente HTTP centralizado.
+- El cliente HTTP debe centralizar:
+  - URL base;
+  - encabezados;
+  - token;
+  - timeout;
+  - decodificación JSON;
+  - errores;
+  - cierre de sesión por 401.
+
+================================================================================
+4. ESTADO REAL DEL BACKEND
+================================================================================
+
+4.1. TECNOLOGÍA
+
+El backend actual utiliza:
+
+- ASP.NET Core Web API.
+- .NET 10.
+- Entity Framework Core.
+- Autenticación JWT personalizada.
+- BCrypt para contraseñas.
+- Swagger/OpenAPI.
+- CORS habilitado.
+- Archivos estáticos.
+- Almacenamiento de imágenes en el servidor.
+- Identificadores GUID.
+
+4.2. BASE DE DATOS
+
+Cuando el backend se ejecuta con ambiente Development:
+
+- Utiliza una base Entity Framework InMemory.
+- El nombre configurado es InventarioDbMock.
+- Los datos se pierden cuando se detiene o reinicia el backend.
+- Deben registrarse nuevamente usuarios y datos cuando la memoria se reinicia.
+
+Cuando se ejecuta fuera de Development:
+
+- Utiliza SQL Server según la configuración del backend.
+
+Esta diferencia afecta las pruebas:
+
+- Reiniciar Flutter no borra los datos del backend.
+- Reiniciar el backend en Development sí borra sus datos.
+- El primer usuario registrado después de reiniciar la base vacía será Admin.
+
+4.3. URL LOCAL DEL BACKEND
+
+Perfil local observado:
+
+http://localhost:5051
+
+Flutter no debe usar localhost directamente desde Android.
+
+Para emulador Android:
+
+http://10.0.2.2:5051
+
+Para teléfono físico en la misma red:
+
+http://IP_LOCAL_DEL_COMPUTADOR:5051
+
+Ejemplo:
+
+http://192.168.1.50:5051
+
+Para teléfono físico se requiere:
+
+- Backend escuchando conexiones externas.
+- Computador y teléfono en la misma red.
+- Puerto permitido en firewall.
+- URL base configurable.
+- Probar conectividad desde el navegador del teléfono o una petición simple.
+
+4.4. HTTP EN DESARROLLO
+
+Si se usa HTTP local:
+
+- Android debe permitir tráfico claro únicamente para desarrollo.
+- Puede utilizarse android:usesCleartextTraffic="true" o una configuración de
+  seguridad de red limitada al host de desarrollo.
+- En producción debe utilizarse HTTPS.
+- No debe dejarse una configuración insegura sin justificación para una
+  publicación productiva.
+
+4.5. HEALTH CHECK
+
+Endpoint público:
+
+GET /api/health
+
+Uso móvil:
+
+- Verificar que el backend está disponible.
+- Diagnosticar URL incorrecta.
+- Diagnosticar servidor apagado.
+- Mostrar un mensaje controlado antes de intentar el login.
+
+Respuesta esperada aproximada:
+
+{
+  "status": "Running",
+  "environment": "Development",
+  "imagesPath": "wwwroot/images/",
+  "timestamp": "fecha UTC"
+}
+
+================================================================================
+5. ROLES Y COMPORTAMIENTO POR PERFIL
+================================================================================
+
+Los roles reales del backend son:
+
+- Admin
+- User
+
+5.1. USUARIO USER
+
+Debe poder:
+
+- Registrarse.
+- Iniciar sesión.
+- Consultar bienes por código.
+- Ver detalle del bien.
+- Ver imagen.
+- Ver propietario.
+- Iniciar una revisión.
+- Continuar su revisión EnCurso.
+- Buscar manualmente dentro de una revisión.
+- Escanear mediante cámara.
+- Registrar bienes en su propia revisión.
+- Finalizar su propia revisión.
+- Cerrar sesión.
+
+No debe visualizar en el menú móvil:
+
+- Agregar bien.
+- Administración de usuarios.
+- Funciones administrativas del módulo web.
+
+5.2. USUARIO ADMIN
+
+Debe poder:
+
+- Realizar todas las funciones del usuario User.
+- Ver la opción “Agregar bien”.
+- Capturar o seleccionar una imagen.
+- Cargar una imagen.
+- Crear un bien mediante la API.
+- Consultar revisiones según lo permita el backend.
+- Intervenir en revisiones conforme a las reglas reales del backend.
+
+5.3. ASIGNACIÓN DE ROL EN REGISTRO
+
+Comportamiento real:
+
+- El primer usuario registrado en una base vacía recibe rol Admin.
+- Los usuarios siguientes reciben rol User.
+- El móvil no envía un rol al endpoint de registro.
+- El móvil no debe permitir elegir el rol durante el registro.
+
+5.4. LIMITACIÓN ACTUAL DE AUTORIZACIÓN
+
+El endpoint actual POST /api/elementos exige autenticación, pero el contrato
+observado no aplica explícitamente una restricción Admin en la ruta.
+
+Para cumplir la indicación del ingeniero:
+
+- Flutter mostrará “Agregar bien” solo a Admin.
+- Flutter impedirá acceder a esa pantalla a User.
+- El backend sigue siendo responsable de su propia seguridad.
+- El móvil no debe afirmar que la API aplica una restricción que no está
+  presente en el código actual.
+
+================================================================================
+6. AUTENTICACIÓN Y SESIÓN
+================================================================================
+
+6.1. REGISTRO DE USUARIO
+
+Endpoint:
+
+POST /api/auth/registro
+
+Autenticación:
+
+No requiere token.
+
+Cuerpo JSON:
+
+{
+  "cedula": "1712345678",
+  "nombre": "Nombre completo",
+  "email": "usuario@correo.com",
+  "password": "ClaveSegura1#"
+}
+
+Validaciones que Flutter debe repetir antes de enviar:
+
+- Cédula obligatoria.
+- Exactamente 10 dígitos.
+- Provincia entre 01 y 24.
+- Validación matemática Módulo 10.
+- Nombre obligatorio.
+- Correo obligatorio y con formato válido.
+- Contraseña obligatoria.
+- Mínimo 8 caracteres.
+- Al menos una letra mayúscula.
+- Al menos un número.
+- Al menos un carácter especial.
+- Confirmación de contraseña coincidente.
+
+Respuestas principales:
+
+201 Created:
+{
+  "mensaje": "Cuenta creada con éxito."
+}
+
+400 Bad Request:
+- Cédula inválida.
+- Correo inválido.
+- Contraseña sin complejidad.
+
+409 Conflict:
+- Correo o cédula ya registrados.
+
+Reglas móviles:
+
+- Mostrar la opción “Crear cuenta” desde el login.
+- No mostrar selección de rol.
+- Después del registro exitoso, volver al login o iniciar sesión con las
+  credenciales ingresadas.
+- No guardar la contraseña.
+- No mostrar la contraseña en logs.
+- No mostrar excepciones técnicas.
+
+6.2. INICIO DE SESIÓN
+
+Endpoint:
+
+POST /api/auth/login
+
+Cuerpo JSON:
+
+{
+  "email": "usuario@correo.com",
+  "password": "ClaveSegura1#"
+}
+
+Respuesta exitosa:
+
+{
+  "token": "JWT"
+}
+
+El JWT contiene:
+
+- sub: identificador GUID del usuario.
+- role: Admin o User.
+- email: correo del usuario.
+- expiración: 8 horas desde su emisión.
+
+Manejo de intentos:
+
+- Cada credencial incorrecta incrementa un contador.
+- Al quinto intento se devuelve 429.
+- La cuenta queda bloqueada temporalmente durante 5 minutos.
+- Un inicio correcto limpia el historial de intentos de ese correo.
+
+Respuestas relevantes:
+
+200:
+- Login correcto y token.
+
+401:
+- Credenciales incorrectas.
+
+429:
+- Demasiados intentos; bloqueo temporal.
+
+500:
+- Error interno, por ejemplo configuración inválida del JWT.
+
+6.3. ALMACENAMIENTO DEL TOKEN
+
+El token debe almacenarse usando almacenamiento seguro, por ejemplo:
+
+flutter_secure_storage
+
+No debe almacenarse:
+
+- En una constante.
+- En código fuente.
+- En un archivo de texto.
+- En logs.
+- En SharedPreferences sin protección si existe almacenamiento seguro.
+
+6.4. ENCABEZADO DE AUTORIZACIÓN
+
+Todas las peticiones protegidas deben enviar:
+
+Authorization: Bearer TOKEN
+
+Además:
+
+Content-Type: application/json
+
+Para carga de imagen:
+
+multipart/form-data
+
+6.5. SESIÓN EXPIRADA
+
+Ante HTTP 401 en un endpoint protegido:
+
+1. El cliente HTTP debe interpretar la sesión como inválida o expirada.
+2. Debe eliminar el token local.
+3. Debe eliminar los datos sensibles de sesión.
+4. Debe dirigir al login.
+5. Debe mostrar:
+   “La sesión expiró. Inicie sesión nuevamente.”
+6. No debe quedar navegación hacia pantallas protegidas.
+
+6.6. CIERRE DE SESIÓN
+
+Al cerrar sesión:
+
+- Eliminar token.
+- Eliminar usuario actual.
+- Eliminar rol en memoria.
+- Eliminar información de navegación protegida.
+- Mantener o eliminar el estado local de revisión según la estrategia definida;
+  por seguridad se recomienda asociarlo al ID del usuario y no reutilizarlo con
+  otro usuario.
+- Volver al login.
+- Evitar que el botón Atrás regrese al menú.
+
+================================================================================
+7. MODELOS DE DATOS DEL MÓVIL
+================================================================================
+
+7.1. MODELO USUARIO
+
+Campos mínimos:
+
+- id: String
+- cedula: String
+- nombre: String
+- email: String
+- rol: String
+
+7.2. MODELO SESIÓN
+
+Campos:
+
+- token: String
+- usuarioId: String
+- email: String
+- rol: String
+- fechaExpiracion: DateTime, si se decodifica del JWT
+
+7.3. MODELO ELEMENTO
+
+Debe corresponder al backend real:
+
+- id: String
+- codigoBien: String
+- nombreBien: String
+- serie: String?
+- modelo: String?
+- marcaRazaOtros: String?
+- ubicacion: String?
+- rutaImagen: String?
+- usuarioIdPropietario: String
+
+No agregar como campos del contrato real:
+
+- descripcion
+- codigoBarras independiente
+- categoria
+- precio
+- estadoRevision dentro del elemento
+
+7.4. EQUIVALENCIA DE CÓDIGO
+
+Según la actualización del ingeniero:
+
+- El código del bien y el valor leído desde el código de barras representan el
+  mismo dato funcional.
+- El nombre real del campo que espera el backend es codigoBien.
+- El escáner debe entregar una cadena.
+- Esa cadena debe enviarse como codigoBien.
+
+Ejemplo:
+
+Código leído por cámara:
+BIE-001
+
+JSON enviado:
+
+{
+  "codigoBien": "BIE-001"
+}
+
+7.5. MODELO REVISIÓN
+
+Campos:
+
+- id: String
+- usuarioId: String
+- estado: String
+- fechaInicio: DateTime
+- fechaFin: DateTime?
+
+Estados reales:
+
+- EnCurso
+- Completada
+- Incompleta
+
+7.6. MODELO ESTADO LOCAL DE REVISIÓN
+
+Campos recomendados:
+
+- usuarioId
+- revisionId
+- codigosConfirmados: Set<String>
+- fechaUltimaActualizacion
+- totalBienesConocido
+- revisionActiva
+
+Este modelo permite conservar el progreso móvil entre cierres normales de la
+app, debido a que el backend actual no expone el detalle completo de escaneos.
+
+7.7. MODELO RESPUESTA API
+
+Debe permitir representar:
+
+- éxito;
+- código HTTP;
+- mensaje seguro;
+- datos;
+- error de red;
+- timeout;
+- sesión expirada;
+- conflicto;
+- no encontrado.
+
+No usar excepciones sin controlar como respuesta directa de la interfaz.
+
+================================================================================
+8. ENDPOINTS DEL BACKEND UTILIZADOS POR EL MÓVIL
+================================================================================
+
+8.1. ENDPOINTS PÚBLICOS
+
+GET /api/health
+
+POST /api/auth/registro
+
+POST /api/auth/login
+
+8.2. ENDPOINTS PROTEGIDOS PRINCIPALES
+
+GET /api/usuarios
+
+GET /api/usuarios/{id}
+
+GET /api/elementos
+
+GET /api/elementos/{id}
+
+POST /api/elementos
+
+GET /api/revisiones
+
+GET /api/revisiones/{id}
+
+POST /api/revisiones
+
+POST /api/revisiones/{id}/escanear
+
+POST /api/revisiones/{id}/finalizar
+
+POST /api/imagenes
+
+GET /api/imagenes/{id}
+
+8.3. ENDPOINTS DEL BACKEND FUERA DEL FLUJO MÓVIL PRINCIPAL
+
+El backend también registra operaciones de actualización, eliminación,
+importación y exportación. Estas capacidades pertenecen principalmente al
+módulo web o administrativo y no deben añadirse al móvil sin una instrucción
+expresa.
+
+8.4. REGLA DE SWAGGER
+
+Antes de codificar o cuando cambie el backend:
+
+- Ejecutar el backend.
+- Abrir Swagger.
+- Confirmar nombres exactos.
+- Confirmar el JSON.
+- Confirmar respuestas.
+- Confirmar códigos HTTP.
+- Confirmar si hubo cambios en master.
+
+El código y Swagger ejecutado prevalecen sobre ejemplos antiguos.
+
+================================================================================
+9. CONSULTA DE BIENES — MODALIDAD 1
+================================================================================
+
+9.1. PROPÓSITO
+
+Permitir que un usuario consulte un bien para conocer:
+
+- Qué bien es.
+- Sus datos básicos.
+- Su ubicación.
+- Su imagen.
+- A nombre de quién está.
+
+Esta modalidad NO registra una revisión.
+
+9.2. PANTALLA SEPARADA
+
+Debe existir una pantalla específica:
+
+PantallaConsultaBien
+
+No debe mostrar:
+
+- Estado “Pendiente” o “Revisado”.
+- Botón “Registrar revisión”.
+- Contador de la revisión.
+- Finalizar revisión.
+
+9.3. ENTRADA
+
+Campo:
+
+Código del bien
+
+El usuario introduce el código único.
+
+No se debe buscar por nombre en el módulo móvil, porque el ingeniero aclaró que
+este grupo se maneja únicamente por código.
+
+9.4. VALIDACIÓN
+
+Antes de consultar:
+
+1. Aplicar trim.
+2. Convertir a mayúsculas si el formato institucional lo requiere.
+3. Rechazar vacío.
+4. Rechazar caracteres fuera de la lista permitida.
+5. Rechazar patrones maliciosos.
+6. No enviar la petición si la entrada es inválida.
+
+Regla base compatible con el prototipo:
+
+^[A-Z0-9-]{3,20}$
+
+La expresión puede ajustarse únicamente si los códigos reales del backend
+usan un formato diferente.
+
+9.5. ESTRATEGIA CON EL BACKEND ACTUAL
+
+El backend no dispone actualmente de un endpoint específico de búsqueda por
+codigoBien.
+
+La aplicación debe:
+
+1. Ejecutar GET /api/elementos.
+2. Recibir el catálogo.
+3. Comparar de forma exacta el codigoBien normalizado.
+4. Obtener cero o un resultado, porque el código debe ser único.
+5. No realizar una búsqueda parcial.
+6. No filtrar por nombre.
+
+9.6. RESULTADO ENCONTRADO
+
+Mostrar:
+
+- Imagen.
+- Código del bien.
+- Nombre del bien.
+- Serie.
+- Modelo.
+- Marca, raza u otros.
+- Ubicación.
+- Responsable o propietario.
+
+Campos nulos:
+
+- Mostrar “No registrado” o dejar una presentación limpia.
+- No mostrar “null”.
+
+9.7. RESPONSABLE
+
+El elemento devuelve usuarioIdPropietario.
+
+Flutter debe resolver el nombre mediante:
+
+- GET /api/usuarios/{id}, preferentemente; o
+- GET /api/usuarios y búsqueda local por ID.
+
+Mostrar:
+
+Responsable: Nombre del usuario
+
+No mostrar únicamente el GUID al usuario final.
+
+9.8. NO ENCONTRADO
+
+Mensaje:
+
+“No se encontró un bien con el código ingresado.”
+
+No confundir:
+
+- Código inválido: formato incorrecto.
+- Bien no encontrado: formato válido, pero sin coincidencia.
+
+================================================================================
+10. DETALLE VISUAL DEL BIEN
+================================================================================
+
+La pantalla de detalle debe mostrar como mínimo:
+
+1. Imagen principal.
+2. Código del bien.
+3. Nombre del bien.
+4. Serie.
+5. Modelo.
+6. Marca, raza u otros.
+7. Ubicación.
+8. Responsable.
+
+REGLAS
+
+- No existe campo descripción en el modelo real.
+- No mostrar código de barras como dato diferente.
+- Puede mostrarse la etiqueta:
+  “Código del bien / código de barras”
+  o únicamente:
+  “Código del bien”.
+- La imagen debe ocupar un espacio visible.
+- Si no existe imagen:
+  - mostrar placeholder;
+  - icono de imagen no disponible;
+  - no romper la pantalla.
+- Si falla la descarga:
+  - mostrar placeholder;
+  - permitir reintentar;
+  - no mostrar stack trace.
+- Si rutaImagen es relativa:
+  - construir URL con baseUrl.
+- Si es una URL absoluta:
+  - usarla sin duplicar baseUrl.
+- Si el endpoint de imagen exige token:
+  - incluir Authorization en los headers de la solicitud de imagen.
+
+================================================================================
+11. REVISIONES — MODALIDAD 2
+================================================================================
+
+11.1. PROPÓSITO
+
+Registrar físicamente qué bienes fueron verificados durante una auditoría.
+
+11.2. PANTALLA SEPARADA
+
+Debe existir una pantalla específica:
+
+PantallaRevision
+
+Esta pantalla sí debe mostrar:
+
+- Estado de la revisión.
+- Total.
+- Revisados.
+- Pendientes.
+- Entrada manual.
+- Botón de escaneo.
+- Resultado del último bien.
+- Botón finalizar.
+
+11.3. RECUPERACIÓN DE REVISIÓN EN CURSO
+
+Al ingresar al módulo de revisión:
+
+1. Ejecutar GET /api/revisiones.
+2. Para User, la API devuelve sus revisiones.
+3. Para Admin, puede devolver todas.
+4. Filtrar las revisiones EnCurso relacionadas con el usuario actual.
+5. Si existe una revisión propia EnCurso:
+   - continuarla;
+   - recuperar revisionId.
+6. Si no existe:
+   - ofrecer “Iniciar revisión”.
+7. No crear automáticamente múltiples revisiones cada vez que se abre la
+   pantalla.
+
+11.4. CREACIÓN DE REVISIÓN
+
+Endpoint:
+
+POST /api/revisiones
+
+Cuerpo:
+
+No requiere cuerpo.
+
+Respuesta 201:
+
+{
+  "id": "GUID"
+}
+
+Después:
+
+- Guardar revisionId.
+- Marcar estado local como activo.
+- Inicializar conjunto local de códigos confirmados.
+- Cargar total de bienes.
+
+11.5. ENTRADA MANUAL EN REVISIÓN
+
+El campo manual debe seguir exactamente el mismo flujo que la cámara:
+
+1. Capturar código.
+2. Sanitizar.
+3. Validar.
+4. Buscar localmente para presentar datos, si se desea.
+5. Enviar a la API de escaneo.
+6. Interpretar respuesta.
+7. Actualizar contadores solo cuando corresponda.
+
+11.6. ESCANEO REAL CON CÁMARA
+
+Debe reemplazar totalmente el escáner simulado.
+
+Requisitos:
+
+- Solicitar permiso de cámara.
+- Mostrar visor.
+- Leer código de barras.
+- Detener temporalmente la lectura después de detectar un código.
+- Evitar múltiples callbacks del mismo código.
+- Normalizar el valor.
+- Validarlo.
+- Enviarlo a la API.
+- Mostrar el resultado.
+- Permitir continuar escaneando.
+- Disponer de un botón para volver.
+- Manejar permiso denegado.
+- Ofrecer entrada manual como alternativa.
+
+El valor leído se envía como:
+
+{
+  "codigoBien": "VALOR_LEIDO"
+}
+
+11.7. REGISTRO DE ESCANEO
+
+Endpoint:
+
+POST /api/revisiones/{id}/escanear
+
+Cuerpo:
+
+{
+  "codigoBien": "BIE-001"
+}
+
+Respuesta 200:
+
+- Registro exitoso.
+- El backend devuelve cuerpo vacío.
+- Flutter no debe intentar decodificar JSON obligatorio en una respuesta vacía.
+- Debe mostrar:
+  “Bien registrado correctamente.”
+
+Respuesta 400:
+
+- ID inválido.
+- Revisión inexistente.
+- Revisión que ya no está EnCurso.
+
+Respuesta 403:
+
+- Revisión perteneciente a otro usuario.
+- Token sin identidad válida.
+- Acción no autorizada.
+
+Respuesta 404:
+
+- El codigoBien no existe.
+
+Mensaje móvil:
+
+“Bien no encontrado en el inventario.”
+
+Respuesta 409:
+
+- El elemento ya fue escaneado en esa revisión.
+
+Mensaje móvil:
+
+“Este bien ya fue revisado anteriormente.”
+
+11.8. DUPLICADOS
+
+La autoridad final es el backend.
+
+Flutter debe:
+
+- Deshabilitar dobles toques mientras envía.
+- No incrementar por segunda vez.
+- Mantener un Set de códigos confirmados.
+- Interpretar 409.
+- No tratar 409 como error técnico.
+- Mostrar advertencia clara.
+- No insertar datos por su cuenta.
+
+11.9. DETALLE DURANTE REVISIÓN
+
+Después de encontrar o escanear un bien:
+
+- Mostrar su imagen.
+- Mostrar código.
+- Mostrar nombre.
+- Mostrar serie.
+- Mostrar modelo.
+- Mostrar marca.
+- Mostrar ubicación.
+- Mostrar responsable.
+- Mostrar resultado del registro.
+
+Esta pantalla puede contener controles de revisión porque pertenece a la
+modalidad 2.
+
+================================================================================
+12. CONTADORES DE REVISIÓN
+================================================================================
+
+12.1. TOTAL
+
+Total = cantidad de elementos devuelta por GET /api/elementos.
+
+12.2. REVISADOS
+
+Revisados = cantidad de códigos únicos confirmados para la revisión activa.
+
+Se incrementa únicamente:
+
+- Tras respuesta 200 de escaneo.
+
+Ante 409:
+
+- No volver a incrementar.
+- Si el código no estaba en el Set local, puede añadirse como ya contabilizado
+  para evitar inconsistencias visuales en esa sesión.
+
+12.3. PENDIENTES
+
+Pendientes = max(0, total - revisados)
+
+12.4. PERSISTENCIA LOCAL
+
+El backend actual no expone una lista de RevisionDetalles ni un endpoint de
+avance.
+
+Para que la app funcione correctamente entre cierres normales:
+
+- Guardar revisionId.
+- Guardar usuarioId.
+- Guardar Set de códigos confirmados.
+- Guardar total conocido.
+- Restaurar al volver a abrir.
+- Separar el estado por usuario.
+
+Puede usarse SharedPreferences para estado no sensible o una solución local
+estructurada.
+
+No guardar el JWT en SharedPreferences si se dispone de almacenamiento seguro.
+
+12.5. LIMITACIÓN DE RECONSTRUCCIÓN
+
+Si ocurre cualquiera de estos casos:
+
+- Desinstalación.
+- Borrado de datos de la app.
+- Pérdida del almacenamiento local.
+- Inicio de la revisión desde otro dispositivo.
+
+El backend actual no permite reconstruir exactamente los códigos ya revisados
+porque no expone los detalles.
+
+La app debe seguir funcionando:
+
+- Detectará duplicados mediante 409.
+- Recuperará la revisión EnCurso.
+- Reconstruirá progresivamente el Set al volver a escanear.
+- No debe inventar un avance que no conoce.
+
+12.6. REINICIO DEL BACKEND EN DEVELOPMENT
+
+Si el backend InMemory se reinicia:
+
+- El revisionId guardado puede dejar de existir.
+- La API devolverá 400 o 404.
+- Flutter debe eliminar el estado local obsoleto.
+- Debe informar:
+  “La revisión guardada ya no existe. Inicie una nueva revisión.”
+
+================================================================================
+13. FINALIZACIÓN DE REVISIÓN
+================================================================================
+
+Endpoint:
+
+POST /api/revisiones/{id}/finalizar
+
+Antes de finalizar:
+
+- Mostrar confirmación.
+- Indicar total, revisados y pendientes conocidos.
+- Advertir que la revisión se cerrará.
+- Evitar doble envío.
+
+Respuesta 200:
+
+{
+  "id": "GUID",
+  "estado": "Completada",
+  "elementosFaltantes": 0
+}
+
+o:
+
+{
+  "id": "GUID",
+  "estado": "Incompleta",
+  "elementosFaltantes": 3
+}
+
+Reglas:
+
+- Si faltantes = 0:
+  estado Completada.
+- Si faltantes > 0:
+  estado Incompleta.
+- El backend coloca fechaFin.
+- Una revisión finalizada no admite nuevos escaneos.
+- Flutter debe borrar o cerrar el estado local activo.
+- Mostrar resumen final.
+
+Mensajes:
+
+Completada:
+“Revisión completada correctamente. No existen bienes pendientes.”
+
+Incompleta:
+“Revisión finalizada como incompleta. Bienes faltantes: N.”
+
+Errores:
+
+400:
+- ID inválido.
+
+403:
+- Sin permiso.
+
+404:
+- Revisión inexistente.
+
+500:
+- Error interno controlado.
+
+================================================================================
+14. ALTA DE BIENES — ADMINISTRADOR
+================================================================================
+
+14.1. ACCESO
+
+Solo mostrar la opción en Flutter cuando:
+
+rol == "Admin"
+
+Nombre de opción:
+
+Agregar bien
+
+14.2. CAMPOS
+
+Formulario:
+
+- Código del bien, obligatorio.
+- Nombre del bien, obligatorio.
+- Serie, opcional según backend.
+- Modelo, opcional.
+- Marca, raza u otros, opcional.
+- Ubicación, opcional.
+- Imagen, requerida funcionalmente por la indicación del ingeniero.
+
+No incluir:
+
+- Descripción.
+- Precio.
+- Categoría.
+- Código de barras separado.
+- Rol.
+- ID manual.
+
+14.3. PROCESO DE IMAGEN
+
+Orden recomendado:
+
+1. Tomar foto o seleccionar imagen.
+2. Validar archivo local.
+3. Comprimir si es necesario sin perder legibilidad.
+4. Enviar POST /api/imagenes.
+5. Obtener ID de imagen.
+6. Construir ruta compatible con el backend.
+7. Enviar la ruta al crear el elemento.
+
+14.4. SUBIDA DE IMAGEN
+
+Endpoint:
+
+POST /api/imagenes
+
+Tipo:
+
+multipart/form-data
+
+Nombre exacto del campo:
+
+Archivo
+
+No usar:
+
+- archivo
+- file
+- image
+- imagen
+
+Respuesta 201:
+
+{
+  "id": "GUID"
+}
+
+Formatos permitidos:
+
+- jpg
+- jpeg
+- png
+- gif
+- webp
+
+Reglas:
+
+- No vacío.
+- Content-Type image/*.
+- Tamaño dentro del máximo del backend.
+- La regla observada del backend debe confirmarse en Swagger/código antes de
+  fijar el máximo en UI; la implementación analizada aplica un límite mediante
+  ImagenReglas.MaxFileSizeBytes y el proyecto ha manejado 5 MB como referencia.
+
+14.5. CREACIÓN DEL BIEN
+
+Endpoint:
+
+POST /api/elementos
+
+JSON:
+
+{
+  "codigoBien": "BIE-001",
+  "nombreBien": "Silla secretaria",
+  "serie": "SER-001",
+  "modelo": "Ejecutivo",
+  "marcaRazaOtros": "Marca ejemplo",
+  "ubicacion": "Bloque A",
+  "rutaImagen": "/api/imagenes/GUID"
+}
+
+Respuesta 201:
+
+{
+  "id": "GUID"
+}
+
+Respuesta 400:
+
+- Código vacío.
+- Nombre vacío.
+
+Respuesta 409:
+
+- Código duplicado.
+
+14.6. PROPIETARIO O CUSTODIO
+
+La actualización del ingeniero menciona elegir a quién pertenece o quién
+custodia el bien.
+
+Sin embargo, el endpoint actual POST /api/elementos:
+
+- No recibe usuarioIdPropietario.
+- Asigna automáticamente el usuario autenticado como propietario.
+
+Por tanto, para funcionar tal como está el backend:
+
+- El propietario del nuevo bien será el Admin autenticado que lo crea.
+- Flutter no mostrará un selector de custodio que el backend no pueda guardar.
+- Puede mostrarse un texto:
+  “El bien será asignado al usuario autenticado.”
+- Si el backend incorpora posteriormente un campo de custodio, el móvil deberá
+  adaptarse al nuevo contrato.
+
+Esta no es una omisión móvil; es una restricción actual del contrato.
+
+14.7. FALLO AL SUBIR O CREAR
+
+Si la imagen se sube pero el elemento no se crea:
+
+- Mostrar error.
+- Permitir reintentar creación con la misma ruta.
+- Evitar subir múltiples copias innecesarias.
+- No afirmar éxito parcial como éxito total.
+
+================================================================================
+15. IMÁGENES
+================================================================================
+
+15.1. VISUALIZACIÓN OBLIGATORIA
+
+El ingeniero indicó que la imagen debe mostrarse para verificar visualmente
+que el código corresponde al bien físico.
+
+La app debe reservar espacio para imagen incluso cuando:
+
+- El bien no tiene ruta.
+- La descarga falla.
+- La imagen fue eliminada.
+- El servidor no está disponible.
+
+15.2. CONSTRUCCIÓN DE URL
+
+Función recomendada:
+
+resolverUrlImagen(rutaImagen)
+
+Casos:
+
+- ruta vacía → placeholder.
+- ruta inicia con http:// o https:// → usar tal cual.
+- ruta inicia con / → baseUrl + ruta.
+- ruta sin / → baseUrl + "/" + ruta.
+
+15.3. AUTORIZACIÓN EN IMÁGENES
+
+Si se utiliza GET /api/imagenes/{id}:
+
+- Adjuntar Authorization: Bearer.
+- Usar un widget o proveedor de imagen capaz de enviar headers.
+- Manejar 401.
+- Manejar 404.
+
+15.4. CACHÉ
+
+Puede utilizarse caché para mejorar experiencia, pero:
+
+- No mostrar una imagen de otro bien.
+- La clave de caché debe asociarse a URL o ID.
+- Debe poder refrescarse.
+
+15.5. PRIVACIDAD
+
+- No registrar fotos en logs.
+- No conservar copias temporales innecesarias.
+- No solicitar permisos más amplios de lo necesario.
+- Explicar por qué se necesita cámara.
+
+================================================================================
+16. VALIDACIÓN Y SANITIZACIÓN
+================================================================================
+
+16.1. PRINCIPIO
+
+Sanitizar y validar son tareas distintas.
+
+Sanitización:
+
+- trim.
+- normalización de mayúsculas.
+- limpieza básica que no cambie el significado.
+
+Validación:
+
+- decidir aceptar o rechazar.
+- aplicar longitud.
+- aplicar formato.
+- aplicar obligatoriedad.
+
+16.2. CÓDIGO DEL BIEN
+
+Flujo:
+
+1. Capturar.
+2. trim.
+3. toUpperCase.
+4. validar lista blanca.
+5. rechazar si no cumple.
+6. enviar sin modificar peligrosamente.
+
+Regex base:
+
+^[A-Z0-9-]{3,20}$
+
+No se debe eliminar silenciosamente una comilla o símbolo para transformar una
+entrada maliciosa en un código aparentemente válido.
+
+16.3. ENTRADAS A RECHAZAR
+
+Ejemplos:
+
+' OR '1'='1
+
+"; DROP TABLE Elementos;--"
+
+<script>alert('xss')</script>
+
+###@@@
+
+código vacío
+
+espacios únicamente
+
+texto demasiado largo
+
+código con saltos de línea
+
+16.4. ESCÁNER
+
+Todo valor de cámara se considera no confiable.
+
+La cámara puede:
+
+- leer caracteres adicionales;
+- repetir resultados;
+- detectar códigos incompletos;
+- entregar un formato no esperado.
+
+Debe pasar por el mismo sanitizador y validador que la entrada manual.
+
+16.5. REGISTRO DE USUARIO
+
+Repetir las reglas del backend:
+
+- Cédula ecuatoriana Módulo 10.
+- Correo.
+- Contraseña fuerte.
+- Confirmación de contraseña.
+
+16.6. BIEN NUEVO
+
+- Código obligatorio.
+- Nombre obligatorio.
+- Longitudes razonables.
+- No enviar cadenas compuestas solo por espacios.
+- Normalizar código.
+- Validar imagen.
+- No permitir doble toque.
+
+16.7. PRINCIPIO DE DOBLE VALIDACIÓN
+
+La validación móvil:
+
+- mejora experiencia;
+- reduce solicitudes inválidas;
+- es primera barrera.
+
+La validación del backend:
+
+- es obligatoria;
+- es autoridad;
+- no puede reemplazarse por Flutter.
+
+================================================================================
+17. MANEJO DE ERRORES
+================================================================================
+
+17.1. CÓDIGOS HTTP
+
+200 OK
+- Consulta.
+- Escaneo.
+- Finalización.
+
+201 Created
+- Registro de cuenta.
+- Creación de revisión.
+- Creación de elemento.
+- Subida de imagen.
+
+400 Bad Request
+- Entrada inválida.
+- ID inválido.
+- Revisión cerrada.
+- Archivo inválido.
+- Campos obligatorios.
+
+401 Unauthorized
+- Credenciales incorrectas.
+- Token ausente, inválido o expirado.
+
+403 Forbidden
+- Acción sobre revisión ajena.
+- Identidad JWT inválida.
+- Operación no autorizada.
+
+404 Not Found
+- Bien inexistente.
+- Revisión inexistente.
+- Imagen inexistente.
+- Usuario inexistente.
+
+409 Conflict
+- Usuario duplicado.
+- Código de bien duplicado.
+- Bien ya registrado en revisión.
+
+429 Too Many Requests
+- Bloqueo por intentos fallidos.
+
+500 Internal Server Error
+- Error inesperado.
+
+17.2. ERRORES NO HTTP
+
+- SocketException.
+- TimeoutException.
+- HandshakeException.
+- JSON inválido.
+- Respuesta vacía inesperada.
+- DNS.
+- Backend apagado.
+- URL incorrecta.
+- Permiso de cámara denegado.
+- Archivo no disponible.
+
+17.3. MENSAJES SEGUROS
+
+Permitidos:
+
+- “No fue posible conectarse con el servidor.”
+- “Revise su conexión e inténtelo nuevamente.”
+- “La sesión expiró.”
+- “Código inválido.”
+- “Bien no encontrado.”
+- “Este bien ya fue revisado anteriormente.”
+- “No tiene permisos para realizar esta acción.”
+- “El archivo seleccionado no es válido.”
+- “Ocurrió un error inesperado.”
+
+No mostrar:
+
+- Stack trace.
+- Nombre de tabla.
+- Cadena de conexión.
+- Clave JWT.
+- Ruta física interna.
+- Excepción completa.
+- SQL.
+- Datos sensibles.
+
+17.4. TIMEOUT
+
+Tiempo recomendado:
+
+- Conexiones normales: 10 a 20 segundos.
+- Carga de imagen: mayor timeout controlado, por ejemplo 30 a 60 segundos.
+
+Después del timeout:
+
+- Cancelar carga visual.
+- Habilitar reintento.
+- No duplicar la operación automáticamente cuando pueda crear registros.
+
+17.5. REINTENTOS
+
+Puede reintentarse automáticamente:
+
+- GET /api/health.
+- GET de catálogos, con límite.
+
+No reintentar automáticamente sin control:
+
+- POST /api/revisiones.
+- POST de escaneo.
+- POST de imagen.
+- POST de elemento.
+- Finalizar revisión.
+
+Un reintento ciego puede duplicar datos.
+
+================================================================================
+18. INTERFAZ Y EXPERIENCIA DE USUARIO
+================================================================================
+
+18.1. IDIOMA
+
+Todo en español latino:
+
+- Clases y variables en español sin tildes.
+- Mensajes en español.
+- Etiquetas claras.
+- Comentarios útiles.
+
+18.2. TEMA VISUAL
+
+Material 3.
+
+Paleta acordada:
+
+- Verde principal: #006b3a
+- Verde oscuro: #004d29
+- Rojo: #cc0000
+- Dorado: #e5b300
+- Fondo claro: #f4f6f8
+- Texto oscuro: #333333
+- Blanco: #ffffff
+- Texto secundario: #6b6375
+- Título fuerte: #08060d
+- Borde: #e5e4e7
+- Acento morado: #aa3bff
+
+18.3. LOGIN
+
+Debe incluir:
+
+- Logo de la ESPE.
+- Logo únicamente en esta pantalla.
+- Campo correo.
+- Campo contraseña.
+- Mostrar/ocultar contraseña.
+- Botón Iniciar sesión.
+- Enlace Crear cuenta.
+- Indicador de carga.
+- Mensajes seguros.
+
+No mostrar:
+
+- Credenciales de ejemplo.
+- “Datos simulados”.
+- “Prototipo”.
+- Explicación OWASP.
+- Detalles técnicos.
+
+18.4. MENÚ USER
+
+- Consultar bien.
+- Iniciar o continuar revisión.
+- Cerrar sesión.
+
+18.5. MENÚ ADMIN
+
+- Consultar bien.
+- Iniciar o continuar revisión.
+- Agregar bien.
+- Cerrar sesión.
+
+18.6. ESTADÍSTICAS
+
+Dentro del modo revisión:
+
+- Total.
+- Revisados.
+- Pendientes.
+
+No mostrar contadores fijos.
+
+18.7. ESTADOS VISUALES
+
+Cada pantalla debe considerar:
+
+- Cargando.
+- Datos.
+- Vacío.
+- Error.
+- Sin conexión.
+- Permiso denegado.
+- Éxito.
+- Advertencia.
+
+18.8. ACCESIBILIDAD
+
+- Contraste suficiente.
+- Botones con tamaño adecuado.
+- Etiquetas semánticas.
+- Texto legible.
+- No depender solo del color.
+- Mensajes visibles.
+- Compatibilidad con teclado cuando aplique.
+
+================================================================================
+19. NAVEGACIÓN FINAL
+================================================================================
+
+FLUJO 1 — REGISTRO
+
+Login
+→ Crear cuenta
+→ Registro
+→ Cuenta creada
+→ Login
+
+FLUJO 2 — LOGIN
+
+Login
+→ API
+→ JWT
+→ Menú según rol
+
+FLUJO 3 — CONSULTA
+
+Menú
+→ Consultar bien
+→ Ingresar código
+→ Validar
+→ Obtener catálogo
+→ Encontrar coincidencia exacta
+→ Obtener propietario
+→ Mostrar detalle
+→ Volver
+
+FLUJO 4 — REVISIÓN
+
+Menú
+→ Iniciar o continuar revisión
+→ Buscar revisión EnCurso
+→ Continuar o crear
+→ Pantalla revisión
+→ Entrada manual o cámara
+→ Validar
+→ Enviar escaneo
+→ Mostrar detalle y resultado
+→ Actualizar contadores
+→ Repetir
+→ Finalizar
+→ Resumen
+
+FLUJO 5 — AGREGAR BIEN
+
+Menú Admin
+→ Agregar bien
+→ Completar campos
+→ Tomar/seleccionar imagen
+→ Validar imagen
+→ Subir imagen
+→ Obtener ID/ruta
+→ Crear bien
+→ Confirmación
+→ Volver al menú o ver detalle
+
+FLUJO 6 — LOGOUT
+
+Menú
+→ Cerrar sesión
+→ Limpiar sesión
+→ Login
+
+================================================================================
+20. ESTRUCTURA DE CÓDIGO FLUTTER RECOMENDADA
+================================================================================
+
+lib/
+  main.dart
+
+  configuracion/
+    configuracion_api.dart
+    configuracion_entorno.dart
+
+  tema/
+    tema_aplicacion.dart
+
+  modelos/
+    usuario.dart
+    sesion.dart
+    elemento.dart
+    revision.dart
+    estado_revision_local.dart
+    resultado_api.dart
+    resultado_validacion.dart
+
+  servicios/
+    cliente_api.dart
+    servicio_autenticacion_api.dart
+    servicio_usuarios_api.dart
+    servicio_elementos_api.dart
+    servicio_revisiones_api.dart
+    servicio_imagenes_api.dart
+    almacenamiento_sesion.dart
+    almacenamiento_revision.dart
+
+  utilidades/
+    sanitizador_entrada.dart
+    validadores_seguridad.dart
+    validador_cedula.dart
+    manejador_errores.dart
+    decodificador_jwt.dart
+    constructor_url_imagen.dart
+
+  widgets/
+    boton_principal.dart
+    campo_seguro.dart
+    tarjeta_estadistica.dart
+    visor_imagen_bien.dart
+    indicador_carga.dart
+    mensaje_estado.dart
+    tarjeta_detalle_bien.dart
+
+  pantallas/
+    pantalla_login.dart
+    pantalla_registro_usuario.dart
+    pantalla_menu_principal.dart
+    pantalla_consulta_bien.dart
+    pantalla_detalle_bien.dart
+    pantalla_revision.dart
+    pantalla_escaner.dart
+    pantalla_agregar_bien.dart
+    pantalla_resumen_revision.dart
+
+REGLAS
+
+- Eliminar o dejar fuera del flujo:
+  - servicio_autenticacion_simulado.dart
+  - servicio_inventario_simulado.dart
+  - datos sintéticos
+  - pantalla_escaner_simulado.dart
+  - pantalla_evidencias_seguridad.dart
+- No mezclar HTTP directamente en widgets.
+- No duplicar baseUrl.
+- No duplicar lógica de errores.
+- No duplicar validadores.
+- No mantener dos modelos incompatibles del bien.
+
+================================================================================
+21. DEPENDENCIAS FLUTTER RECOMENDADAS
+================================================================================
+
+Dependencias principales:
+
+- http
+  Para API REST y multipart.
+
+- flutter_secure_storage
+  Para JWT.
+
+- mobile_scanner
+  Para códigos mediante cámara.
+
+- image_picker
+  Para cámara y galería.
+
+- shared_preferences
+  Para estado no sensible de revisión.
+
+Opcionales:
+
+- jwt_decoder
+  Para leer sub, role, email y expiración.
+
+- cached_network_image
+  Para caché y placeholders, verificando soporte de headers protegidos.
+
+Reglas:
+
+- Usar versiones compatibles con el Flutter instalado.
+- Ejecutar flutter pub get.
+- No añadir paquetes innecesarios.
+- Revisar permisos y compatibilidad Android.
+- No asumir que un paquete resuelve seguridad automáticamente.
+
+================================================================================
+22. CONFIGURACIÓN ANDROID
+================================================================================
+
+Permisos mínimos:
+
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.CAMERA" />
+
+Según versión y selector:
+
+- Permisos de imágenes o medios si fueran requeridos.
+- Preferir APIs modernas que no pidan almacenamiento total.
+
+Configurar:
+
+- minSdk compatible con mobile_scanner.
+- cleartext solo en desarrollo.
+- orientación del escáner si aplica.
+- nombre de la app.
+- ícono si corresponde.
+- logo ESPE como asset.
+
+Assets:
+
+flutter:
+  assets:
+    - assets/imagenes/logo_espe.png
+    - assets/imagenes/placeholder_bien.png
+
+No inventar ni usar un logo incorrecto; utilizar el recurso oficial proporcionado
+para la entrega.
+
+================================================================================
+23. CLIENTE HTTP CENTRALIZADO
+================================================================================
+
+Responsabilidades:
+
+- Mantener baseUrl.
+- Adjuntar token.
+- Content-Type.
+- Accept.
+- Timeout.
+- Decodificación segura.
+- Respuestas vacías.
+- Mapeo de errores.
+- 401 global.
+- Logs únicamente en desarrollo y sin datos sensibles.
+
+Métodos sugeridos:
+
+- get
+- postJson
+- postMultipart
+- delete, solo si se necesitara
+- construirUri
+- obtenerHeadersAutorizados
+
+Caso especial escaneo:
+
+- Respuesta 200 puede estar vacía.
+- No ejecutar jsonDecode si body.trim().isEmpty.
+
+Caso especial imagen:
+
+- MultipartRequest.
+- Campo Archivo.
+- Authorization.
+- Content-Type determinado por archivo.
+
+================================================================================
+24. GESTIÓN DE ESTADO
+================================================================================
+
+La app debe centralizar:
+
+- Sesión actual.
+- Usuario actual.
+- Rol.
+- Catálogo de bienes.
+- Usuarios para resolver propietarios.
+- Revisión activa.
+- Códigos confirmados.
+- Totales.
+- Estado de carga.
+- Errores.
+
+Puede usarse:
+
+- ChangeNotifier.
+- Provider.
+- Riverpod.
+- BLoC.
+- Otra solución compatible.
+
+No es obligatorio adoptar una librería compleja si la aplicación funciona,
+pero no se debe depender de variables globales descontroladas.
+
+================================================================================
+25. REQUERIMIENTOS FUNCIONALES CONSOLIDADOS
+================================================================================
+
+RF-MOV-001
+La app debe verificar conectividad con el backend mediante /api/health.
+
+RF-MOV-002
+La app debe permitir registrar una cuenta con cédula, nombre, correo y
+contraseña.
+
+RF-MOV-003
+La app debe aplicar la validación ecuatoriana Módulo 10 a la cédula.
+
+RF-MOV-004
+La app debe validar la política de contraseña real del backend.
+
+RF-MOV-005
+La app debe permitir iniciar sesión con correo y contraseña.
+
+RF-MOV-006
+La app debe gestionar los errores 401 y 429 del login.
+
+RF-MOV-007
+La app debe almacenar el JWT de forma segura.
+
+RF-MOV-008
+La app debe obtener usuarioId, email, rol y expiración desde el JWT o desde la
+API.
+
+RF-MOV-009
+La app debe mostrar menú según rol.
+
+RF-MOV-010
+La app debe mostrar el logo ESPE únicamente en el login.
+
+RF-MOV-011
+La app debe permitir consulta informativa por código del bien.
+
+RF-MOV-012
+La consulta no debe registrar una revisión.
+
+RF-MOV-013
+La consulta debe filtrar por coincidencia exacta de codigoBien.
+
+RF-MOV-014
+La app debe mostrar imagen y campos fijos del bien.
+
+RF-MOV-015
+La app debe resolver el nombre del propietario.
+
+RF-MOV-016
+La app debe distinguir código inválido de bien no encontrado.
+
+RF-MOV-017
+La app debe permitir iniciar una revisión.
+
+RF-MOV-018
+La app debe continuar una revisión propia EnCurso cuando exista.
+
+RF-MOV-019
+La app debe conservar revisionId.
+
+RF-MOV-020
+La app debe admitir ingreso manual dentro de una revisión.
+
+RF-MOV-021
+La app debe escanear códigos reales con cámara.
+
+RF-MOV-022
+La entrada manual y la cámara deben usar el mismo proceso de validación.
+
+RF-MOV-023
+La app debe enviar codigoBien al endpoint de escaneo.
+
+RF-MOV-024
+La app debe manejar 200, 400, 403, 404 y 409 en escaneos.
+
+RF-MOV-025
+La app no debe incrementar duplicados.
+
+RF-MOV-026
+La app debe mostrar total, revisados y pendientes.
+
+RF-MOV-027
+La app debe persistir localmente el estado de revisión necesario.
+
+RF-MOV-028
+La app debe finalizar la revisión.
+
+RF-MOV-029
+La app debe mostrar estado final y cantidad faltante.
+
+RF-MOV-030
+La app debe impedir nuevos escaneos en una revisión cerrada.
+
+RF-MOV-031
+La app debe permitir a Admin acceder a Agregar bien.
+
+RF-MOV-032
+La app no debe mostrar Agregar bien a User.
+
+RF-MOV-033
+La app debe permitir tomar o seleccionar foto.
+
+RF-MOV-034
+La app debe subir la imagen con el campo exacto Archivo.
+
+RF-MOV-035
+La app debe crear el bien con el contrato del backend.
+
+RF-MOV-036
+La app debe manejar código duplicado al crear un bien.
+
+RF-MOV-037
+La app debe informar que el propietario será el usuario autenticado según el
+contrato actual.
+
+RF-MOV-038
+La app debe mostrar placeholder cuando no exista imagen.
+
+RF-MOV-039
+La app debe cerrar sesión eliminando credenciales locales.
+
+RF-MOV-040
+La app debe impedir volver a pantallas protegidas después del logout.
+
+================================================================================
+26. REQUERIMIENTOS NO FUNCIONALES
+================================================================================
+
+RNF-MOV-001
+Desarrollo en Flutter para Android.
+
+RNF-MOV-002
+Interfaz en español latino.
+
+RNF-MOV-003
+Material 3 y paleta institucional.
+
+RNF-MOV-004
+Separación por responsabilidades.
+
+RNF-MOV-005
+Código mantenible y reutilizable.
+
+RNF-MOV-006
+Identificadores Dart sin tildes.
+
+RNF-MOV-007
+Operaciones HTTP asíncronas.
+
+RNF-MOV-008
+Indicadores de carga.
+
+RNF-MOV-009
+No bloquear el hilo de interfaz.
+
+RNF-MOV-010
+Timeout controlado.
+
+RNF-MOV-011
+Manejo de pérdida de conexión.
+
+RNF-MOV-012
+Manejo de JSON inválido y cuerpo vacío.
+
+RNF-MOV-013
+Almacenamiento seguro de JWT.
+
+RNF-MOV-014
+No registrar información sensible.
+
+RNF-MOV-015
+Validación por lista blanca.
+
+RNF-MOV-016
+Sanitización separada de validación.
+
+RNF-MOV-017
+Manejo seguro de errores.
+
+RNF-MOV-018
+Evitar doble envío.
+
+RNF-MOV-019
+La API será autoridad final.
+
+RNF-MOV-020
+Permisos Android mínimos.
+
+RNF-MOV-021
+Imagen con placeholder.
+
+RNF-MOV-022
+Cámara con alternativa manual.
+
+RNF-MOV-023
+Estado restaurable tras cierre normal.
+
+RNF-MOV-024
+URL base configurable por entorno.
+
+RNF-MOV-025
+HTTP local solo en desarrollo.
+
+RNF-MOV-026
+Compatibilidad con emulador y teléfono físico.
+
+RNF-MOV-027
+No conexión directa a base de datos.
+
+RNF-MOV-028
+No servicios simulados en versión final.
+
+RNF-MOV-029
+No datos fijos de prueba en producción.
+
+RNF-MOV-030
+Ejecución sin errores de flutter analyze.
+
+================================================================================
+27. PLAN DE PRUEBAS OBLIGATORIO
+================================================================================
+
+CP-001 — Health correcto
+Resultado: servidor disponible.
+
+CP-002 — Health con URL incorrecta
+Resultado: mensaje de conexión controlado.
+
+CP-003 — Registro de primera cuenta en base vacía
+Resultado: cuenta creada; rol Admin al iniciar sesión.
+
+CP-004 — Registro de segunda cuenta
+Resultado: rol User.
+
+CP-005 — Cédula inválida
+Resultado: rechazo antes o por API.
+
+CP-006 — Email inválido
+Resultado: rechazo.
+
+CP-007 — Contraseña débil
+Resultado: rechazo.
+
+CP-008 — Cédula o correo duplicado
+Resultado: 409 manejado.
+
+CP-009 — Login correcto
+Resultado: token guardado.
+
+CP-010 — Login incorrecto
+Resultado: 401.
+
+CP-011 — Cinco intentos fallidos
+Resultado: 429 y mensaje de bloqueo.
+
+CP-012 — Token ausente
+Resultado: 401.
+
+CP-013 — Token expirado
+Resultado: regreso al login.
+
+CP-014 — Menú User
+Resultado: no muestra Agregar bien.
+
+CP-015 — Menú Admin
+Resultado: muestra Agregar bien.
+
+CP-016 — Consulta con código válido existente
+Resultado: detalle completo.
+
+CP-017 — Consulta con minúsculas y espacios externos
+Resultado: normaliza y encuentra.
+
+CP-018 — Código válido inexistente
+Resultado: no encontrado.
+
+CP-019 — Código vacío
+Resultado: no envía.
+
+CP-020 — SQL Injection simulada
+Resultado: entrada rechazada.
+
+CP-021 — XSS simulado
+Resultado: entrada rechazada.
+
+CP-022 — Imagen existente
+Resultado: se muestra.
+
+CP-023 — Imagen inexistente
+Resultado: placeholder.
+
+CP-024 — Responsable
+Resultado: muestra nombre y no GUID.
+
+CP-025 — Crear revisión
+Resultado: 201 e ID guardado.
+
+CP-026 — Continuar revisión
+Resultado: no crea otra si existe propia EnCurso.
+
+CP-027 — Escaneo manual exitoso
+Resultado: 200, contador +1.
+
+CP-028 — Escaneo con cámara exitoso
+Resultado: 200, contador +1.
+
+CP-029 — Escaneo duplicado
+Resultado: 409, contador no cambia.
+
+CP-030 — Código no registrado
+Resultado: 404.
+
+CP-031 — Revisión cerrada
+Resultado: 400.
+
+CP-032 — Revisión ajena como User
+Resultado: 403.
+
+CP-033 — Doble toque
+Resultado: una sola solicitud efectiva.
+
+CP-034 — Restaurar app con revisión local
+Resultado: ID y contadores restaurados.
+
+CP-035 — Reiniciar backend InMemory
+Resultado: se detecta revisión obsoleta y se limpia.
+
+CP-036 — Finalizar completa
+Resultado: estado Completada.
+
+CP-037 — Finalizar con pendientes
+Resultado: estado Incompleta y cantidad.
+
+CP-038 — Permiso de cámara permitido
+Resultado: escáner funciona.
+
+CP-039 — Permiso de cámara denegado
+Resultado: mensaje y alternativa manual.
+
+CP-040 — Subida de imagen válida
+Resultado: 201 e ID.
+
+CP-041 — Archivo vacío
+Resultado: 400.
+
+CP-042 — Tipo no permitido
+Resultado: 400.
+
+CP-043 — Archivo demasiado grande
+Resultado: 400.
+
+CP-044 — Crear bien válido
+Resultado: 201.
+
+CP-045 — Código de bien duplicado
+Resultado: 409.
+
+CP-046 — Crear bien sin nombre
+Resultado: 400.
+
+CP-047 — Pérdida de red durante GET
+Resultado: error y reintento.
+
+CP-048 — Pérdida de red durante POST
+Resultado: no afirmar éxito; permitir verificar/reintentar.
+
+CP-049 — Logout
+Resultado: token eliminado.
+
+CP-050 — Atrás después de logout
+Resultado: no vuelve al menú.
+
+================================================================================
+28. COMANDOS DE VERIFICACIÓN
+================================================================================
+
+Desde la raíz de Flutter:
+
+flutter clean
+
+flutter pub get
+
+flutter analyze
+
+flutter test
+
+flutter run
+
+Pruebas adicionales:
+
+- Ejecutar en emulador Android.
+- Ejecutar en teléfono físico si está disponible.
+- Probar contra Swagger.
+- Confirmar /api/health.
+- Verificar logs del backend sin exponer datos.
+- Probar cámara real.
+- Probar una imagen real.
+- Probar con Admin y User.
+
+================================================================================
+29. DEFINICIÓN DE TERMINADO
+================================================================================
+
+El módulo móvil se considera terminado cuando:
+
+[ ] No usa autenticación simulada.
+[ ] No usa inventario sintético.
+[ ] No usa escaneo simulado.
+[ ] Se conecta al backend actual.
+[ ] Health funciona.
+[ ] Registro funciona.
+[ ] Login funciona.
+[ ] JWT se guarda de forma segura.
+[ ] Sesión expirada se controla.
+[ ] Menú cambia según rol.
+[ ] Consulta por código funciona.
+[ ] Se muestran datos reales.
+[ ] Se muestra propietario.
+[ ] Se muestra imagen o placeholder.
+[ ] Se crea o continúa revisión.
+[ ] Entrada manual funciona.
+[ ] Cámara real funciona.
+[ ] 404 se controla.
+[ ] 409 se controla.
+[ ] Los contadores funcionan.
+[ ] El estado de revisión se conserva localmente.
+[ ] Finalizar revisión funciona.
+[ ] Admin puede agregar bien.
+[ ] Imagen se carga correctamente.
+[ ] Código duplicado se controla.
+[ ] Logout funciona.
+[ ] No hay stack traces visibles.
+[ ] flutter analyze no reporta errores.
+[ ] flutter test pasa.
+[ ] Se ejecuta en Android.
+[ ] Se realizó prueba integral de punta a punta.
+
+FLUJO INTEGRAL DE ACEPTACIÓN
+
+Registro
+→ Login
+→ Menú
+→ Agregar bien como Admin
+→ Consultar bien
+→ Iniciar revisión
+→ Escanear bien
+→ Intentar duplicado
+→ Revisar contadores
+→ Finalizar revisión
+→ Cerrar sesión
+
+================================================================================
+30. LIMITACIONES CONOCIDAS DEL BACKEND ACTUAL
+================================================================================
+
+LIMITACIÓN 1 — BASE DEVELOPMENT EN MEMORIA
+
+Los datos pueden desaparecer al reiniciar el backend.
+
+ADAPTACIÓN:
+La app detecta IDs obsoletos y permite crear datos nuevamente.
+
+LIMITACIÓN 2 — SIN BÚSQUEDA DIRECTA POR CÓDIGO
+
+No existe un endpoint específico por codigoBien.
+
+ADAPTACIÓN:
+GET /api/elementos y filtro exacto local.
+
+LIMITACIÓN 3 — SIN ENDPOINT DE AVANCE DETALLADO
+
+No existe lista de elementos de RevisionDetalles para reconstruir avance.
+
+ADAPTACIÓN:
+Persistencia local del Set de códigos y uso de 409 como autoridad de duplicado.
+
+LIMITACIÓN 4 — ESCANEO EXITOSO SIN CUERPO
+
+POST escanear devuelve 200 vacío.
+
+ADAPTACIÓN:
+Tratar 200 vacío como éxito sin jsonDecode obligatorio.
+
+LIMITACIÓN 5 — PROPIETARIO AL CREAR
+
+POST /api/elementos asigna automáticamente al usuario autenticado.
+
+ADAPTACIÓN:
+No ofrecer un custodio distinto que el contrato no puede guardar.
+
+LIMITACIÓN 6 — RESTRICCIÓN ADMIN EN MÓVIL
+
+Agregar bien se oculta a User en Flutter, aunque la ruta actual exige
+autenticación y no se observó una política Admin explícita en el mapeo.
+
+ADAPTACIÓN:
+Control de interfaz por rol; la seguridad definitiva debe pertenecer al backend.
+
+LIMITACIÓN 7 — HTTP LOCAL
+
+El perfil local usa HTTP y localhost.
+
+ADAPTACIÓN:
+10.0.2.2 en emulador, IP LAN en dispositivo, HTTPS en producción.
+
+================================================================================
+31. SECUENCIA RECOMENDADA DE IMPLEMENTACIÓN
+================================================================================
+
+FASE 1 — PREPARACIÓN
+
+1. Respaldar el proyecto Flutter.
+2. Ejecutar backend.
+3. Abrir Swagger.
+4. Probar health.
+5. Configurar baseUrl.
+6. Añadir dependencias.
+7. Configurar permisos Android.
+
+FASE 2 — CLIENTE API
+
+1. cliente_api.dart
+2. almacenamiento_sesion.dart
+3. resultado_api.dart
+4. manejador_errores.dart
+5. configuracion_api.dart
+
+FASE 3 — AUTENTICACIÓN
+
+1. Registro.
+2. Login.
+3. Decodificar JWT.
+4. Guardar token.
+5. Menú por rol.
+6. Logout.
+7. Expiración.
+
+FASE 4 — CATÁLOGO
+
+1. Modelo Elemento.
+2. GET elementos.
+3. GET usuarios.
+4. Consulta por código.
+5. Detalle.
+6. Imagen.
+
+FASE 5 — REVISIONES
+
+1. Modelo Revision.
+2. GET revisiones.
+3. POST crear.
+4. Entrada manual.
+5. POST escanear.
+6. Duplicado.
+7. Estado local.
+8. Contadores.
+9. Finalizar.
+
+FASE 6 — CÁMARA
+
+1. Permiso.
+2. mobile_scanner.
+3. Pausar detección.
+4. Enviar código.
+5. Reanudar.
+6. Alternativa manual.
+
+FASE 7 — ADMIN
+
+1. Pantalla agregar.
+2. image_picker.
+3. Multipart.
+4. Crear elemento.
+5. Manejo de 409.
+6. Verificación posterior.
+
+FASE 8 — PRUEBAS
+
+1. Admin.
+2. User.
+3. Conectividad.
+4. Validación.
+5. Cámara.
+6. Imágenes.
+7. Revisión.
+8. Logout.
+9. analyze.
+10. test.
+
+================================================================================
+32. FRASES CLAVE PARA DEFENSA
+================================================================================
+
+ARQUITECTURA
+
+“El móvil no se conecta directamente a la base de datos. Consume una API REST
+mediante HTTP y el backend gestiona Entity Framework y la persistencia.”
+
+JWT
+
+“Después del login, almacenamos el JWT de forma segura y lo enviamos en la
+cabecera Authorization de cada endpoint protegido.”
+
+VALIDACIÓN
+
+“Sanitizamos para normalizar y validamos para decidir si la entrada se acepta.
+El móvil es la primera barrera, pero el backend repite las comprobaciones.”
+
+DOS MODOS
+
+“La consulta solo muestra información del bien. La revisión registra el bien
+dentro de una auditoría activa; por eso son pantallas distintas.”
+
+CÓDIGO
+
+“El código del bien es el mismo valor que se obtiene del código de barras y el
+backend lo recibe en el campo codigoBien.”
+
+DUPLICADOS
+
+“El móvil evita dobles toques, pero la autoridad final es la API, que devuelve
+409 cuando el bien ya fue escaneado.”
+
+IMAGEN
+
+“Primero cargamos la imagen mediante multipart usando el campo Archivo y luego
+enviamos su ruta al crear el bien.”
+
+CONTADORES
+
+“El total viene del catálogo. Los revisados se mantienen por códigos únicos
+confirmados y los pendientes se calculan restando. Persistimos el estado local
+porque el backend actual no expone el detalle de la revisión.”
+
+================================================================================
+33. REGLAS PARA FUTURAS MODIFICACIONES
+================================================================================
+
+Antes de cambiar el móvil:
+
+1. Revisar rama master.
+2. Revisar Swagger.
+3. Comparar DTOs reales.
+4. No basarse solo en README.
+5. Actualizar este archivo si cambian:
+   - endpoints;
+   - campos;
+   - roles;
+   - errores;
+   - imágenes;
+   - revisión;
+   - autorización.
+6. No reactivar documentos del prototipo.
+7. No volver a añadir datos simulados a la versión final.
+8. Mantener un modo mock solo en una rama o configuración separada si fuera
+   necesario para desarrollo, nunca como comportamiento final de entrega.
+
+================================================================================
+34. REFERENCIAS TÉCNICAS DEL BACKEND
+================================================================================
+
+Repositorio:
+
+https://github.com/franciscodavidtoro/SistemaInventarioAuditoria
+
+Archivos principales verificados:
+
+SistemaInventario.Api/Program.cs
+
+SistemaInventario.Api/Features/Auth/Registro.cs
+
+SistemaInventario.Api/Features/Auth/Login.cs
+
+SistemaInventario.Api/Features/Elementos/GetElementos.cs
+
+SistemaInventario.Api/Features/Elementos/CreateElemento.cs
+
+SistemaInventario.Api/Features/Revisiones/CrearRevision.cs
+
+SistemaInventario.Api/Features/Revisiones/GetRevisiones.cs
+
+SistemaInventario.Api/Features/Revisiones/EscanearCodigo.cs
+
+SistemaInventario.Api/Features/Revisiones/FinalizarRevision.cs
+
+SistemaInventario.Api/Features/Imagenes/CreateImagen.cs
+
+SistemaInventario.Api/Domain/Entities/Elemento.cs
+
+SistemaInventario.Api/Properties/launchSettings.json
+
+Fuente funcional adicional:
+
+Actualizacion_Requerimientos.txt
+
+================================================================================
+35. RESUMEN EJECUTIVO FINAL
+================================================================================
+
+El entregable final es una aplicación Android Flutter conectada al backend real
+del Sistema de Inventario y Auditoría.
+
+La app debe registrar e iniciar sesión mediante la API, manejar JWT, distinguir
+Admin y User, consultar bienes por codigoBien, mostrar sus datos, responsable e
+imagen, iniciar o continuar auditorías, escanear códigos reales mediante la
+cámara, registrar cada bien, impedir duplicados, mostrar total/revisados/
+pendientes, finalizar la revisión y permitir al administrador crear bienes con
+imagen.
+
+El módulo móvil no administra la base de datos, no implementa el backend y no
+debe ejecutar SQL. Toda persistencia y regla definitiva pertenece a la API.
+
+Los servicios simulados, datos sintéticos, credenciales fijas, pantalla de
+evidencias y escáner simulado pertenecen a una versión histórica y deben
+eliminarse del flujo final.
+
+Este documento, junto con el repositorio actual y
+Actualizacion_Requerimientos.txt, constituye la fuente activa para completar,
+probar y defender el módulo móvil.
+
+================================================================================
+FIN DEL DOCUMENTO
+================================================================================

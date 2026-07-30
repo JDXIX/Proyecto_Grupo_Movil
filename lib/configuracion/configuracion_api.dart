@@ -1,5 +1,4 @@
 import 'package:flutter/foundation.dart';
-import '../utilidades/validadores_seguridad.dart';
 
 /// Gestión de la URL base configurable para la API.
 /// Orden de resolución:
@@ -31,8 +30,9 @@ class ConfiguracionApi extends ChangeNotifier {
       return _normalizarUrl(_urlGuardada!);
     }
     // 2. Variable de compilación
-    if (_urlCompilacion != null && _urlCompilacion.isNotEmpty) {
-      return _normalizarUrl(_urlCompilacion);
+    final urlComp = _urlCompilacion;
+    if (urlComp != null && urlComp.isNotEmpty) {
+      return _normalizarUrl(urlComp);
     }
     // 3. Sin URL predeterminada
     return null;

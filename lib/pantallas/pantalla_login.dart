@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../configuracion/configuracion_api.dart';
 import '../servicios/servicio_autenticacion_api.dart';
 import '../utilidades/validadores_seguridad.dart';
-import '../utilidades/sanitizador_entrada.dart';
 import '../widgets/campo_seguro.dart';
 import '../widgets/boton_principal.dart';
 import '../tema/tema_aplicacion.dart';

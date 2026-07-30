@@ -9,6 +9,7 @@ import '../widgets/boton_principal.dart';
 import '../widgets/campo_seguro.dart';
 import 'pantalla_escaner.dart';
 import 'pantalla_resumen_revision.dart';
+import '../modelos/estado_revision_local.dart';
 
 class PantallaRevision extends StatefulWidget {
   const PantallaRevision({Key? key}) : super(key: key);
