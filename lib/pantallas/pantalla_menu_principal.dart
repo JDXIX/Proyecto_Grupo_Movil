@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
-import '../servicios/servicio_autenticacion_simulado.dart';
-import '../servicios/servicio_inventario_simulado.dart';
+import 'package:provider/provider.dart';
+import '../servicios/servicio_autenticacion_api.dart';
+import '../servicios/servicio_elementos_api.dart';
+import '../servicios/servicio_revisiones_api.dart';
+import '../servicios/servicio_usuarios_api.dart';
 import '../tema/tema_aplicacion.dart';
 import '../widgets/boton_principal.dart';
 import 'pantalla_login.dart';
 import 'pantalla_buscar_bien.dart';
-import 'pantalla_escaner_simulado.dart';
+import 'pantalla_revision.dart';
+import 'pantalla_agregar_bien.dart';
+import 'pantalla_configuracion_servidor.dart';
 
 class PantallaMenuPrincipal extends StatefulWidget {
   const PantallaMenuPrincipal({Key? key}) : super(key: key);
@@ -15,136 +20,251 @@ class PantallaMenuPrincipal extends StatefulWidget {
 }
 
 class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
-  final _servicioAuth = ServicioAutenticacionSimulado();
-  final _servicioInventario = ServicioInventarioSimulado();
+  int _totalElementosCatalogo = 0;
+  bool _cargandoTotal = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _cargarTotalElementos();
+  }
+
+  Future<void> _cargarTotalElementos() async {
+    setState(() {
+      _cargandoTotal = true;
+    });
+
+    final elementosApi = Provider.of<ServicioElementosApi>(
+      context,
+      listen: false,
+    );
+    final resultado = await elementosApi.obtenerElementos();
+
+    if (mounted) {
+      setState(() {
+        _cargandoTotal = false;
+        if (resultado.exito) {
+          _totalElementosCatalogo = resultado.datos?.length ?? 0;
+        }
+      });
+    }
+  }
+
+  void _cerrarSesion() async {
+    final authApi = Provider.of<ServicioAutenticacionApi>(
+      context,
+      listen: false,
+    );
+    await authApi.cerrarSesion();
+
+    // Limpiar caché de usuarios
+    ServicioUsuariosApi.limpiarCache();
+
+    if (!mounted) return;
+
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const PantallaLogin()),
+      (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    var usuarioActual = _servicioAuth.obtenerUsuarioActual();
+    final authApi = Provider.of<ServicioAutenticacionApi>(context);
+    final sesion = authApi.sesionActual;
 
-    if (usuarioActual == null) {
-      return PantallaLogin();
+    if (sesion == null) {
+      return const PantallaLogin();
     }
 
-    int totalBienes = _servicioInventario.obtenerTotalBienes();
-    int totalRevisados = _servicioInventario.obtenerTotalRevisados();
-    int totalPendientes = _servicioInventario.obtenerTotalPendientes();
+    final esAdmin = sesion.esAdmin;
+    final revisionesApi = Provider.of<ServicioRevisionesApi>(context);
+    final estadoRevision = revisionesApi.estadoLocal;
 
-    return WillPopScope(
-      onWillPop: () async => false,
+    return PopScope(
+      canPop: false, // Bloquea botón atrás de hardware/gestos
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Menú Principal'),
-          elevation: 0,
+          title: const Text('Menú Principal'),
           automaticallyImplyLeading: false,
         ),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: EdgeInsets.all(16),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Información del usuario
+                // Info Usuario
                 Card(
                   child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
                       children: [
-                        Text(
-                          'Bienvenido',
-                          style: Theme.of(context).textTheme.titleSmall,
+                        CircleAvatar(
+                          backgroundColor: TemaAplicacion.verdePrincipal
+                              .withOpacity(0.1),
+                          radius: 28,
+                          child: const Icon(
+                            Icons.person,
+                            color: TemaAplicacion.verdePrincipal,
+                            size: 32,
+                          ),
                         ),
-                        SizedBox(height: 8),
-                        Text(
-                          usuarioActual.nombre,
-                          style: Theme.of(context).textTheme.headlineSmall,
-                        ),
-                        SizedBox(height: 4),
-                        Text(
-                          'Rol: ${usuarioActual.rol}',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: TemaAplicacion.textoSecundario),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'Bienvenido',
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                sesion.email,
+                                style: Theme.of(context).textTheme.headlineSmall
+                                    ?.copyWith(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Rol: ${sesion.rol}',
+                                style: Theme.of(context).textTheme.bodyMedium
+                                    ?.copyWith(
+                                      color: TemaAplicacion.textoSecundario,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),
                   ),
                 ),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
 
-                // Estadísticas de revisión
+                // Resumen Auditoría Físca en Curso
+                if (estadoRevision != null) ...[
+                  Text(
+                    'Auditoría en Curso',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                  const SizedBox(height: 12),
+                  GridView.count(
+                    crossAxisCount: 3,
+                    childAspectRatio: 1,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 8,
+                    crossAxisSpacing: 8,
+                    children: [
+                      _construirTarjetaEstadistica(
+                        'Total',
+                        estadoRevision.totalConocido.toString(),
+                        Icons.inventory_2,
+                        TemaAplicacion.verdePrincipal,
+                      ),
+                      _construirTarjetaEstadistica(
+                        'Revisados',
+                        estadoRevision.revisados.toString(),
+                        Icons.check_circle,
+                        Colors.green,
+                      ),
+                      _construirTarjetaEstadistica(
+                        'Pendientes',
+                        estadoRevision.pendientes.toString(),
+                        Icons.pending_actions,
+                        TemaAplicacion.dorado,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                ],
+
+                // Opciones del Menú
                 Text(
-                  'Estadísticas de Revisión',
+                  'Operaciones',
                   style: Theme.of(context).textTheme.titleLarge,
                 ),
-                SizedBox(height: 12),
-                GridView.count(
-                  crossAxisCount: 3,
-                  childAspectRatio: 1,
-                  shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 8,
-                  crossAxisSpacing: 8,
-                  children: [
-                    _construirTarjetaEstadistica(
-                      context,
-                      'Total',
-                      totalBienes.toString(),
-                      Icons.inventory_2,
-                      TemaAplicacion.verdePrincipal,
-                    ),
-                    _construirTarjetaEstadistica(
-                      context,
-                      'Revisados',
-                      totalRevisados.toString(),
-                      Icons.check_circle,
-                      Colors.green,
-                    ),
-                    _construirTarjetaEstadistica(
-                      context,
-                      'Pendientes',
-                      totalPendientes.toString(),
-                      Icons.pending_actions,
-                      TemaAplicacion.dorado,
-                    ),
-                  ],
-                ),
-                SizedBox(height: 24),
+                const SizedBox(height: 12),
 
-                // Botones de acción
-                Text('Opciones', style: Theme.of(context).textTheme.titleLarge),
-                SizedBox(height: 12),
+                // Consultar bien
                 BotonPrincipal(
-                  etiqueta: '🔍 Buscar Bien por Código',
-                  alPresionar: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => PantallaBuscarBien()),
-                    );
-                  },
-                ),
-                SizedBox(height: 12),
-                BotonPrincipal(
-                  etiqueta: '📱 Escaneo Simulado',
+                  etiqueta: '🔍 Consultar Bien por Código',
                   alPresionar: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => PantallaEscanerSimulado(),
+                        builder: (_) => const PantallaBuscarBien(),
                       ),
                     );
                   },
                 ),
-                SizedBox(height: 12),
+                const SizedBox(height: 12),
+
+                // Iniciar o continuar revisión
                 BotonPrincipal(
-                  etiqueta: '🚪 Cerrar Sesión',
+                  etiqueta: estadoRevision != null
+                      ? '📝 Continuar Auditoría'
+                      : '🚀 Iniciar Auditoría',
                   alPresionar: () {
-                    _servicioAuth.cerrarSesion();
-                    Navigator.of(context).pushAndRemoveUntil(
-                      MaterialPageRoute(builder: (_) => PantallaLogin()),
-                      (route) => false,
+                    Navigator.of(context)
+                        .push(
+                          MaterialPageRoute(
+                            builder: (_) => const PantallaRevision(),
+                          ),
+                        )
+                        .then((_) {
+                          _cargarTotalElementos();
+                        });
+                  },
+                ),
+                const SizedBox(height: 12),
+
+                // Agregar Bien (Solo Admin)
+                if (esAdmin) ...[
+                  BotonPrincipal(
+                    etiqueta: '➕ Agregar Bien (Admin)',
+                    alPresionar: () {
+                      Navigator.of(context)
+                          .push(
+                            MaterialPageRoute(
+                              builder: (_) => const PantallaAgregarBien(),
+                            ),
+                          )
+                          .then((actualizado) {
+                            if (actualizado == true) {
+                              _cargarTotalElementos();
+                            }
+                          });
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                ],
+
+                // Configuración servidor
+                BotonPrincipal(
+                  etiqueta: '⚙ Configurar Conexión Servidor',
+                  alPresionar: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const PantallaConfiguracionServidor(),
+                      ),
                     );
                   },
                   esBotonSecundario: true,
                 ),
+                const SizedBox(height: 12),
+
+                // Cerrar Sesión
+                BotonPrincipal(
+                  etiqueta: '🚪 Cerrar Sesión',
+                  alPresionar: _cerrarSesion,
+                  esBotonSecundario: true,
+                ),
+                const SizedBox(height: 24),
               ],
             ),
           ),
@@ -154,7 +274,6 @@ class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
   }
 
   Widget _construirTarjetaEstadistica(
-    BuildContext context,
     String etiqueta,
     String valor,
     IconData icono,
@@ -162,17 +281,18 @@ class _PantallaMenuPrincipalState extends State<PantallaMenuPrincipal> {
   ) {
     return Card(
       child: Padding(
-        padding: EdgeInsets.all(12),
+        padding: const EdgeInsets.all(8),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icono, color: color, size: 24),
-            SizedBox(height: 8),
+            Icon(icono, color: color, size: 20),
+            const SizedBox(height: 6),
             Text(
               valor,
-              style: Theme.of(
-                context,
-              ).textTheme.headlineSmall?.copyWith(color: color),
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.bold,
+              ),
             ),
             Text(
               etiqueta,

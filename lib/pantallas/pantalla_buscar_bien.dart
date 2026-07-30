@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../servicios/servicio_elementos_api.dart';
 import '../utilidades/validadores_seguridad.dart';
 import '../utilidades/sanitizador_entrada.dart';
-import '../servicios/servicio_inventario_simulado.dart';
 import '../modelos/resultado_validacion.dart';
 import '../tema/tema_aplicacion.dart';
 import '../widgets/boton_principal.dart';
@@ -17,9 +18,9 @@ class PantallaBuscarBien extends StatefulWidget {
 
 class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
   final _controladorCodigo = TextEditingController();
-  final _servicioInventario = ServicioInventarioSimulado();
   String? _mensajeResultado;
   bool _resultadoPositivo = false;
+  bool _cargando = false;
 
   @override
   void dispose() {
@@ -27,17 +28,18 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
     super.dispose();
   }
 
-  void _buscarBien() {
-    String codigoIngresado = _controladorCodigo.text;
+  void _buscarBien() async {
+    final codigoIngresado = _controladorCodigo.text;
 
-    // Paso 1: Sanitizar la entrada
-    String codigoSanitizado = SanitizadorEntrada.normalizarCodigo(
+    // 1. Sanitizar la entrada
+    final codigoSanitizado = SanitizadorEntrada.normalizarCodigo(
       codigoIngresado,
     );
 
-    // Paso 2: Validar contra lista blanca
-    ResultadoValidacion resultadoValidacion =
-        ValidadoresSeguridad.validarCodigoBien(codigoSanitizado);
+    // 2. Validar contra lista blanca
+    final resultadoValidacion = ValidadoresSeguridad.validarCodigoBien(
+      codigoSanitizado,
+    );
 
     if (!resultadoValidacion.esValido) {
       setState(() {
@@ -47,31 +49,53 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
       return;
     }
 
-    // Paso 3: Buscar en inventario
-    var bien = _servicioInventario.buscarPorCodigo(codigoSanitizado);
+    setState(() {
+      _cargando = true;
+      _mensajeResultado = null;
+    });
 
-    if (bien == null) {
-      setState(() {
-        _mensajeResultado = ValidadoresSeguridad.obtenerMensajeSeguro(
-          'bienNoEncontrado',
-        );
-        _resultadoPositivo = false;
-      });
-      return;
-    }
+    final elementosApi = Provider.of<ServicioElementosApi>(
+      context,
+      listen: false,
+    );
 
-    // Bien encontrado
-    Navigator.of(context)
-        .push(
-          MaterialPageRoute(builder: (_) => PantallaDetalleBien(bien: bien)),
-        )
-        .then((valor) {
-          // Refrescar después de volver de la pantalla de detalle
-          setState(() {
-            _controladorCodigo.clear();
-            _mensajeResultado = null;
+    // 3. Buscar en el backend
+    final resultado = await elementosApi.buscarPorCodigoBien(codigoSanitizado);
+
+    if (!mounted) return;
+
+    setState(() {
+      _cargando = false;
+    });
+
+    if (resultado.exito && resultado.datos != null) {
+      final bien = resultado.datos!;
+      Navigator.of(context)
+          .push(
+            MaterialPageRoute(
+              builder: (_) => PantallaDetalleBien(elemento: bien),
+            ),
+          )
+          .then((_) {
+            setState(() {
+              _controladorCodigo.clear();
+              _mensajeResultado = null;
+            });
           });
-        });
+    } else {
+      setState(() {
+        _resultadoPositivo = false;
+        if (resultado.sesionExpirada) {
+          _mensajeResultado = 'Sesión expirada. Por favor reingrese.';
+        } else if (resultado.noEncontrado) {
+          _mensajeResultado = 'Bien no encontrado.';
+        } else if (resultado.errorConexion) {
+          _mensajeResultado = 'Error de conexión. Intente nuevamente.';
+        } else {
+          _mensajeResultado = resultado.mensajeSeguro;
+        }
+      });
+    }
   }
 
   void _limpiarBusqueda() {
@@ -84,10 +108,10 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Buscar Bien')),
+      appBar: AppBar(title: const Text('Buscar Bien')),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.all(16),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -95,34 +119,34 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
               Card(
                 color: TemaAplicacion.fondoClaro,
                 child: Padding(
-                  padding: EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(12),
                   child: Text(
                     'Ingrese el código del bien para buscarlo en el inventario. Solo se aceptan letras, números y guion.',
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Campo de búsqueda
               Text(
                 'Código del Bien',
                 style: Theme.of(context).textTheme.titleMedium,
               ),
-              SizedBox(height: 8),
+              const SizedBox(height: 8),
               CampoSeguro(
                 etiqueta: 'Ej: BIE-001',
                 controlador: _controladorCodigo,
                 textoAyuda: 'Formato: XXX-### (3-20 caracteres)',
               ),
-              SizedBox(height: 20),
+              const SizedBox(height: 20),
 
               // Resultado del mensaje
               if (_mensajeResultado != null)
                 Padding(
-                  padding: EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.only(bottom: 16),
                   child: Container(
-                    padding: EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
                       color: _resultadoPositivo
                           ? Colors.green.withOpacity(0.1)
@@ -145,7 +169,7 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
                               : TemaAplicacion.rojo,
                           size: 20,
                         ),
-                        SizedBox(width: 12),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             _mensajeResultado!,
@@ -163,14 +187,19 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
                 ),
 
               // Botones
-              BotonPrincipal(etiqueta: '🔍 Buscar', alPresionar: _buscarBien),
-              SizedBox(height: 12),
+              BotonPrincipal(
+                etiqueta: _cargando ? 'Buscando...' : '🔍 Buscar',
+                alPresionar: _buscarBien,
+                estaDeshabilitado: _cargando,
+              ),
+              const SizedBox(height: 12),
               BotonPrincipal(
                 etiqueta: 'Limpiar',
                 alPresionar: _limpiarBusqueda,
                 esBotonSecundario: true,
+                estaDeshabilitado: _cargando,
               ),
-              SizedBox(height: 32),
+              const SizedBox(height: 32),
             ],
           ),
         ),
