@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:mime/mime.dart';
 import '../modelos/elemento.dart';
@@ -11,6 +12,7 @@ import '../utilidades/sanitizador_entrada.dart';
 import '../tema/tema_aplicacion.dart';
 import '../widgets/boton_principal.dart';
 import '../widgets/campo_seguro.dart';
+import 'pantalla_escaner.dart';
 
 class PantallaAgregarBien extends StatefulWidget {
   const PantallaAgregarBien({Key? key}) : super(key: key);
@@ -56,10 +58,31 @@ class _PantallaAgregarBienState extends State<PantallaAgregarBien> {
 
       if (imagen != null) {
         final archivo = File(imagen.path);
-        final tamano = await archivo.length();
 
-        // Validar tamaño máximo de 5MB
-        if (tamano > 5 * 1024 * 1024) {
+        // Convertir cualquier imagen tomada o seleccionada a JPG
+        final datosImagen = await archivo.readAsBytes();
+        final imagenDecodificada = img.decodeImage(datosImagen);
+        if (imagenDecodificada == null) {
+          _mostrarMensaje(
+            'No se pudo procesar la imagen. Intente nuevamente.',
+            esError: true,
+          );
+          return;
+        }
+
+        final imagenConvertida = img.encodeJpg(imagenDecodificada, quality: 85);
+        final rutaFinal = archivo.path.replaceAll(
+          RegExp(r'\.(jpg|jpeg|png)\$', caseSensitive: false),
+          '.jpg',
+        );
+        final rutaArchivoFinal = rutaFinal.endsWith('.jpg')
+            ? rutaFinal
+            : '$rutaFinal.jpg';
+        final archivoConvertido = await File(
+          rutaArchivoFinal,
+        ).writeAsBytes(imagenConvertida);
+
+        if (archivoConvertido.lengthSync() > 5 * 1024 * 1024) {
           _mostrarMensaje(
             'La imagen es demasiado grande. El límite es 5MB.',
             esError: true,
@@ -68,7 +91,7 @@ class _PantallaAgregarBienState extends State<PantallaAgregarBien> {
         }
 
         setState(() {
-          _imagenSeleccionada = archivo;
+          _imagenSeleccionada = archivoConvertido;
         });
       }
     } catch (_) {
@@ -195,6 +218,21 @@ class _PantallaAgregarBienState extends State<PantallaAgregarBien> {
     }
   }
 
+  Future<void> _abrirEscaneo() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PantallaEscaner(
+          alDetectarCodigo: (codigo) async {
+            _controladorCodigo.text = codigo;
+            if (mounted) {
+              setState(() {});
+            }
+          },
+        ),
+      ),
+    );
+  }
+
   void _mostrarMensaje(String msg, {bool esError = false}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -306,19 +344,46 @@ class _PantallaAgregarBienState extends State<PantallaAgregarBien> {
                     ),
                   ),
                 ),
+                const SizedBox(height: 8),
+                const Center(
+                  child: Text(
+                    'Formatos permitidos: JPG o PNG.',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: TemaAplicacion.textoSecundario,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 24),
 
                 // Codigo
-                CampoSeguro(
-                  etiqueta: 'Código del Bien *',
-                  controlador: _controladorCodigo,
-                  textoAyuda: 'Formato: XXX-### (3-20 caracteres)',
-                  validador: (val) {
-                    final res = ValidadoresSeguridad.validarCodigoBien(
-                      val ?? '',
-                    );
-                    return res.esValido ? null : res.mensaje;
-                  },
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: CampoSeguro(
+                        etiqueta: 'Código del Bien *',
+                        controlador: _controladorCodigo,
+                        textoAyuda: 'Formato: XXX-### (3-20 caracteres)',
+                        validador: (val) {
+                          final res = ValidadoresSeguridad.validarCodigoBien(
+                            val ?? '',
+                          );
+                          return res.esValido ? null : res.mensaje;
+                        },
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: TemaAplicacion.verdePrincipal,
+                        minimumSize: const Size(48, 56),
+                        padding: EdgeInsets.zero,
+                      ),
+                      onPressed: _cargando ? null : _abrirEscaneo,
+                      child: const Icon(Icons.qr_code_scanner),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
 

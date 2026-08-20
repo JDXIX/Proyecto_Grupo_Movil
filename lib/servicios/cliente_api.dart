@@ -215,11 +215,15 @@ class ClienteApi {
         }
       }
 
+      final partes = mimeType.split('/');
       request.files.add(
         await http.MultipartFile.fromPath(
           nombreCampo,
           rutaArchivo,
           filename: nombreArchivo,
+          contentType: partes.length == 2
+              ? MediaType(partes[0], partes[1])
+              : MediaType('application', 'octet-stream'),
         ),
       );
 

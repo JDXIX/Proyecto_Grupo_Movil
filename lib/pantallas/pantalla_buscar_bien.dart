@@ -7,6 +7,7 @@ import '../tema/tema_aplicacion.dart';
 import '../widgets/boton_principal.dart';
 import '../widgets/campo_seguro.dart';
 import 'pantalla_detalle_bien.dart';
+import 'pantalla_escaner.dart';
 
 class PantallaBuscarBien extends StatefulWidget {
   const PantallaBuscarBien({Key? key}) : super(key: key);
@@ -27,7 +28,7 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
     super.dispose();
   }
 
-  void _buscarBien() async {
+  Future<void> _buscarBien() async {
     final codigoIngresado = _controladorCodigo.text;
 
     // 1. Sanitizar la entrada
@@ -95,6 +96,19 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
         }
       });
     }
+  }
+
+  Future<void> _abrirEscaneo() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => PantallaEscaner(
+          alDetectarCodigo: (codigo) async {
+            _controladorCodigo.text = codigo;
+            await _buscarBien();
+          },
+        ),
+      ),
+    );
   }
 
   void _limpiarBusqueda() {
@@ -189,6 +203,13 @@ class _PantallaBuscarBienState extends State<PantallaBuscarBien> {
               BotonPrincipal(
                 etiqueta: _cargando ? 'Buscando...' : '🔍 Buscar',
                 alPresionar: _buscarBien,
+                estaDeshabilitado: _cargando,
+              ),
+              const SizedBox(height: 12),
+              BotonPrincipal(
+                etiqueta: '📷 Escanear código',
+                alPresionar: _abrirEscaneo,
+                esBotonSecundario: true,
                 estaDeshabilitado: _cargando,
               ),
               const SizedBox(height: 12),
